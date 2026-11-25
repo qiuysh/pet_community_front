@@ -189,7 +189,7 @@ export function LocationPicker({ open, onClose, value, onChange }: LocationPicke
                         aria-hidden="true"
                       />
                       <span>
-                        <span className="page-section-title block">{poi.name}</span>
+                        <span className="entity-name block">{poi.name}</span>
                         <span className="text-xs text-brown-muted">{poi.displayName}</span>
                       </span>
                     </div>

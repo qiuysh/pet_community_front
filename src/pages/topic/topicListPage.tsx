@@ -127,7 +127,7 @@ export const TopicListPage = () => {
                 )}
               </div>
               <div className="topic-info">
-                <h3 className="page-section-title topic-name">{topic.name}</h3>
+                <h3 className="entity-name topic-name">{topic.name}</h3>
                 <p className="topic-desc">{topic.description || '暂无描述'}</p>
                 <div className="topic-stats">
                   <span className="posts-count tabular-nums">

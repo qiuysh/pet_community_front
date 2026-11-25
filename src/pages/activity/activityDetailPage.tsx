@@ -365,7 +365,7 @@ export const ActivityDetailPage = () => {
           <Card>
             {review ? (
               <article className="space-y-3">
-                <h3 className="page-section-title">{review.title}</h3>
+                <h3 className="entity-name">{review.title}</h3>
                 {review.publishedAt && (
                   <p className="text-xs text-brown-muted">发布于 {formatTime(review.publishedAt)}</p>
                 )}

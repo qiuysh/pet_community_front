@@ -135,7 +135,7 @@ export function ProfileSettingsPage() {
                 className="sidebar-avatar"
               />
               <div className="sidebar-user-info">
-                <div className="page-section-title sidebar-nickname">{user?.nickname || '用户'}</div>
+                <div className="entity-name sidebar-nickname">{user?.nickname || '用户'}</div>
                 <div className="sidebar-bio">{user?.signature || '设置你的个性签名'}</div>
               </div>
             </div>

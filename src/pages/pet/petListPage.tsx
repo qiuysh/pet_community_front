@@ -23,7 +23,7 @@ export function PetListPage() {
         <div className="page-shell px-4 py-3">
           <div className="flex items-center justify-between gap-3 mb-3">
             <div className="min-w-0">
-              <h1 className="page-bar-title">宠物广场</h1>
+              <h1 className="page-content-title">宠物广场</h1>
               <p className="text-brown-secondary text-xs mt-0.5 truncate">发现可爱的毛孩子们</p>
             </div>
             {isLoggedIn ? (
@@ -120,7 +120,7 @@ export function PetListPage() {
                 </div>
                 <div className="p-4">
                   <div className="flex items-center gap-2 mb-1">
-                    <h3 className="font-medium text-base text-brown truncate">{pet.name}</h3>
+                    <h3 className="page-section-title truncate">{pet.name}</h3>
                     {pet.gender === 1 && <span className="text-info-text">♂</span>}
                     {pet.gender === 2 && <span className="text-error-text">♀</span>}
                   </div>

@@ -63,7 +63,7 @@ const BlockedListPage: React.FC = () => {
                     alt={user.nickname}
                   />
                   <div className="user-info">
-                    <div className="page-section-title user-name">{user.nickname}</div>
+                    <div className="entity-name user-name">{user.nickname}</div>
                     <div className="user-signature">{user.signature || '暂无签名'}</div>
                   </div>
                 </Link>

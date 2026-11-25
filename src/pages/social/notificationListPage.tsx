@@ -184,7 +184,7 @@ const NotificationListPage: React.FC = () => {
               <>
                 <span className="notification-icon">{getIcon(notification.type)}</span>
                 <span className="notification-content">
-                  <span className="page-section-title notification-title">
+                  <span className="entity-name notification-title">
                     {notification.title}
                   </span>
                   <span className="notification-desc">

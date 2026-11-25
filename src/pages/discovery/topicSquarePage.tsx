@@ -127,7 +127,7 @@ export const TopicSquarePage = () => {
                     <div className="category-icon-wrap">
                       <CategoryIcon categoryName={cat.name} size={ICON_SIZE.feature} color="currentColor" />
                     </div>
-                    <div className="page-section-title category-name">{cat.name}</div>
+                    <div className="entity-name category-name">{cat.name}</div>
                     <div className="category-desc">{cat.description}</div>
                   </Card>
                 </Link>
@@ -201,7 +201,7 @@ export const TopicSquarePage = () => {
                     )}
                   </div>
                   <div className="topic-info">
-                    <div className="page-section-title topic-name">{topic.name}</div>
+                    <div className="entity-name topic-name">{topic.name}</div>
                     <div className="topic-desc">{topic.description || '暂无描述'}</div>
                   </div>
                   <div className="topic-meta">

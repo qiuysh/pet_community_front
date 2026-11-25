@@ -170,7 +170,7 @@ export const TopicDetailPage = () => {
                 <div className="post-header">
                   <Avatar src={post.userAvatar || getDefaultUserAvatar()} name={post.userNickname} className="avatar" />
                   <div className="user-info">
-                    <div className="page-section-title nickname">{post.userNickname}</div>
+                    <div className="entity-name nickname">{post.userNickname}</div>
                     <div className="time">{formatRelativeTime(post.createdAt)}</div>
                   </div>
                 </div>

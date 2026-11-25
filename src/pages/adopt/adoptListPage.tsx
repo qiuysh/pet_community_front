@@ -76,7 +76,7 @@ export const AdoptListPage = () => {
         <div className="page-shell px-4 py-3">
           <div className="flex items-center justify-between mb-3">
             <div className="min-w-0">
-              <h1 className="page-bar-title">领养中心</h1>
+              <h1 className="page-content-title">领养中心</h1>
               <p className="text-xs text-brown-secondary mt-0.5">给毛孩一个温暖的家</p>
             </div>
             <div className="flex items-center gap-2 shrink-0">

@@ -42,7 +42,7 @@ export const AwardResultDisplay = ({ firstPrize, secondPrizes, thirdPrizes }: Aw
               />
             )}
             <div className="flex-1 min-w-0">
-              <p className="page-section-title truncate">{firstPrize.title}</p>
+              <p className="entity-name truncate">{firstPrize.title}</p>
               <p className="text-sm text-brown-muted">作者: {firstPrize.userNickname}</p>
               <p className="text-xs text-brown-light">{firstPrize.votesCount} 票</p>
             </div>
@@ -72,7 +72,7 @@ export const AwardResultDisplay = ({ firstPrize, secondPrizes, thirdPrizes }: Aw
                   />
                 )}
                 <div className="flex-1 min-w-0">
-                  <p className="page-section-title truncate">{submission.title}</p>
+                  <p className="entity-name truncate">{submission.title}</p>
                   <p className="text-sm text-brown-muted">作者: {submission.userNickname}</p>
                   <p className="text-xs text-brown-light">{submission.votesCount} 票</p>
                 </div>
@@ -104,7 +104,7 @@ export const AwardResultDisplay = ({ firstPrize, secondPrizes, thirdPrizes }: Aw
                   />
                 )}
                 <div className="flex-1 min-w-0">
-                  <p className="page-section-title truncate">{submission.title}</p>
+                  <p className="entity-name truncate">{submission.title}</p>
                   <p className="text-sm text-brown-muted">作者: {submission.userNickname}</p>
                   <p className="text-xs text-brown-light">{submission.votesCount} 票</p>
                 </div>

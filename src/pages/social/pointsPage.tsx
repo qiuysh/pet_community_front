@@ -130,7 +130,7 @@ const PointsPage: React.FC = () => {
                     />
                   </div>
                   <div className="rule-info">
-                    <div className="page-section-title rule-name">{rule.description}</div>
+                    <div className="entity-name rule-name">{rule.description}</div>
                     <div className="rule-limit">每日上限 {rule.dailyLimit} 分</div>
                   </div>
                   <div className="rule-points">+{rule.points}</div>
@@ -154,7 +154,7 @@ const PointsPage: React.FC = () => {
                     />
                   </div>
                   <div className="benefit-info">
-                    <div className="page-section-title benefit-name">{benefit.benefitName}</div>
+                    <div className="entity-name benefit-name">{benefit.benefitName}</div>
                     <div className="benefit-desc">{benefit.benefitDesc}</div>
                   </div>
                   <div className="benefit-level">Lv.{benefit.level}</div>

@@ -104,7 +104,7 @@ const MessageListPage: React.FC = () => {
               />
               <div className="conversation-info min-w-0">
                 <div className="conversation-header">
-                  <span className="page-section-title user-name truncate">{conv.targetUser.nickname}</span>
+                  <span className="entity-name user-name truncate">{conv.targetUser.nickname}</span>
                   <span className="message-time shrink-0">
                     {formatRelativeTime(conv.lastMessageTime)}
                   </span>

@@ -319,7 +319,7 @@ export const PostEditorPage = () => {
                       className="topic-suggestion"
                       onClick={() => addTopic(topic)}
                     >
-                      <span className="page-section-title topic-name text-primary-text">{topic.name}</span>
+                      <span className="entity-name topic-name text-primary-text">{topic.name}</span>
                       <span className="topic-count">{topic.postsCount} 动态</span>
                     </button>
                   ))}

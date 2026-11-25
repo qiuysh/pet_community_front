@@ -103,7 +103,7 @@ export function DraftListPage() {
           drafts.map((draft) => (
             <Card key={draft.id} padding="md" className="flex gap-3 items-start">
               <div className="flex-1 min-w-0">
-                <p className="page-section-title text-brown line-clamp-2">
+                <p className="entity-name text-brown line-clamp-2">
                   {draftPreview(draft.content || '')}
                 </p>
                 <p className="text-xs text-brown-muted mt-2">

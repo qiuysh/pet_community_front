@@ -246,7 +246,7 @@ export function MentionTextarea({
                 alt=""
                 size="sm"
               />
-              <span className="page-section-title truncate">{user.nickname}</span>
+              <span className="entity-name truncate">{user.nickname}</span>
             </li>
           ))}
         </ul>

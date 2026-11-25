@@ -27,7 +27,7 @@ export const ActivityListPage = () => {
         <div className="page-shell px-4 py-3">
           <div className="flex items-center justify-between mb-3">
             <div className="min-w-0">
-              <h1 className="page-bar-title">活动中心</h1>
+              <h1 className="page-content-title">活动中心</h1>
               <p className="text-xs text-brown-secondary mt-0.5">线下聚会、摄影赛与社区玩法</p>
             </div>
           </div>

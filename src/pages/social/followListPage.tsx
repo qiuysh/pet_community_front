@@ -141,7 +141,7 @@ const FollowListPage: React.FC = () => {
                   alt={user.nickname}
                 />
                 <div className="user-info">
-                  <div className="page-section-title user-name">
+                  <div className="entity-name user-name">
                     {user.nickname}
                     {/* 悄悄关注标识（F6-04） */}
                     {user.isSecret && (

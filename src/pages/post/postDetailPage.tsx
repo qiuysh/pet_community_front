@@ -160,7 +160,7 @@ export const PostDetailPage = () => {
             />
           </Link>
           <div className="user-info">
-            <Link to={`/profile/${post.userId}`} className="page-section-title nickname">{post.userNickname}</Link>
+            <Link to={`/profile/${post.userId}`} className="entity-name nickname">{post.userNickname}</Link>
             <div className="time" title={post.createdAt}>
               {formatRelativeTime(post.createdAt)}
             </div>

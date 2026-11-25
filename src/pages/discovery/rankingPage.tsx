@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useRanking, RankingPeriod } from '../../hooks/useRanking';
 import { getDefaultUserAvatar } from '../../utils/avatarUtils';
@@ -25,6 +26,20 @@ export const RankingPage = () => {
     { value: 'month', label: '本月' },
   ];
   const periodLabel = periods.find((p) => p.value === period)?.label ?? '今日';
+
+  /** 单块榜单为空时给出说明，避免只剩标题、列表空白 */
+  const renderSection = (title: string, isEmpty: boolean, list: ReactNode, emptyLabel: string) => (
+    <div className="ranking-section">
+      <div className="section-header">
+        <h2 className="page-section-title section-title">{title}</h2>
+      </div>
+      {isEmpty ? (
+        <EmptyState compact title={`${periodLabel}暂无${emptyLabel}`} description="换个时段试试，或稍后再来" />
+      ) : (
+        <div className="ranking-list motion-list">{list}</div>
+      )}
+    </div>
+  );
 
   return (
     <div className="ranking-page">
@@ -63,15 +78,13 @@ export const RankingPage = () => {
             ))}
           </div>
         ) : !data ? (
-          <EmptyState title="暂时排不上榜" description="换个时段试试，或稍后再来" />
+          <EmptyState title="榜单加载失败" description="请稍后重试" />
         ) : (
           <>
-            <div className="ranking-section">
-              <div className="section-header">
-                <h2 className="page-section-title section-title">热门动态</h2>
-              </div>
-              <div className="ranking-list motion-list">
-                {(data.posts || []).slice(0, 10).map((post, index) => (
+            {renderSection(
+              '热门动态',
+              (data.posts || []).length === 0,
+              (data.posts || []).slice(0, 10).map((post, index) => (
                   <div key={post.id} className={`ranking-item ${index < 3 ? 'top-three' : ''}`}>
                     <span className={`rank ${index === 0 ? 'first' : index === 1 ? 'second' : index === 2 ? 'third' : ''}`}>
                       {index + 1}
@@ -80,7 +93,7 @@ export const RankingPage = () => {
                       <Link to={`/posts/${post.id}`} className="post-link">
                         <div className="post-header">
                           <Avatar src={post.userAvatar || getDefaultUserAvatar()} name={post.userNickname} className="avatar" />
-                          <span className="page-section-title nickname">{post.userNickname}</span>
+                          <span className="entity-name nickname">{post.userNickname}</span>
                         </div>
                         <div className="post-content">{post.content}</div>
                       </Link>
@@ -92,23 +105,21 @@ export const RankingPage = () => {
                     </div>
                     <span className="hot-score flex items-center gap-1"><Flame {...metaIconProps} /><span>{post.hotScore}</span></span>
                   </div>
-                ))}
-              </div>
-            </div>
+                )),
+              '热门动态',
+            )}
 
-            <div className="ranking-section">
-              <div className="section-header">
-                <h2 className="page-section-title section-title">人气用户</h2>
-              </div>
-              <div className="ranking-list motion-list">
-                {(data.users || []).slice(0, 10).map((user, index) => (
+            {renderSection(
+              '人气用户',
+              (data.users || []).length === 0,
+              (data.users || []).slice(0, 10).map((user, index) => (
                   <Link key={user.id} to={`/profile/${user.id}`} className="ranking-item user-item">
                     <span className={`rank ${index === 0 ? 'first' : index === 1 ? 'second' : index === 2 ? 'third' : ''}`}>
                       {index + 1}
                     </span>
                     <Avatar src={user.avatar || getDefaultUserAvatar()} name={user.nickname} className="avatar" />
                     <div className="user-info">
-                      <div className="page-section-title nickname">{user.nickname}</div>
+                      <div className="entity-name nickname">{user.nickname}</div>
                       <div className="stats tabular-nums">
                         <span>{formatCount(user.followersCount)}粉丝</span>
                         <span>{formatCount(user.postsCount)}动态</span>
@@ -116,22 +127,20 @@ export const RankingPage = () => {
                     </div>
                     <span className="hot-score flex items-center gap-1"><Flame {...metaIconProps} /><span>{user.hotScore}</span></span>
                   </Link>
-                ))}
-              </div>
-            </div>
+                )),
+              '人气用户',
+            )}
 
-            <div className="ranking-section">
-              <div className="section-header">
-                <h2 className="page-section-title section-title">话题热度</h2>
-              </div>
-              <div className="ranking-list motion-list">
-                {(data.topics || []).slice(0, 10).map((topic, index) => (
+            {renderSection(
+              '话题热度',
+              (data.topics || []).length === 0,
+              (data.topics || []).slice(0, 10).map((topic, index) => (
                   <Link key={topic.id} to={`/topics/${topic.id}`} className="ranking-item topic-item">
                     <span className={`rank ${index === 0 ? 'first' : index === 1 ? 'second' : index === 2 ? 'third' : ''}`}>
                       {index + 1}
                     </span>
                     <div className="topic-info">
-                      <div className="page-section-title topic-name">{topic.name}</div>
+                      <div className="entity-name topic-name">{topic.name}</div>
                       <div className="topic-desc">{topic.description}</div>
                     </div>
                     <div className="topic-stats tabular-nums">
@@ -139,9 +148,9 @@ export const RankingPage = () => {
                       <span className="hot-score flex items-center gap-1"><Flame {...metaIconProps} /><span>{topic.hotScore}</span></span>
                     </div>
                   </Link>
-                ))}
-              </div>
-            </div>
+                )),
+              '话题热度',
+            )}
           </>
         )}
       </div>

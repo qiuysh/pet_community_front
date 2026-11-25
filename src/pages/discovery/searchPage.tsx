@@ -158,7 +158,7 @@ export const SearchPage = () => {
                     <Link key={user.id} to={`/profile/${user.id}`} className="user-item">
                       <Avatar src={user.avatar || getDefaultUserAvatar()} name={user.nickname} className="avatar" />
                       <div className="user-info">
-                        <div className="page-section-title nickname">{user.nickname}</div>
+                        <div className="entity-name nickname">{user.nickname}</div>
                         <div className="followers tabular-nums">{formatCount(user.followersCount)} 粉丝</div>
                       </div>
                     </Link>
@@ -174,7 +174,7 @@ export const SearchPage = () => {
                       <div className="post-header">
                         <Avatar src={post.userAvatar || getDefaultUserAvatar()} name={post.userNickname} className="avatar" />
                         <div className="user-info">
-                          <span className="page-section-title nickname">{post.userNickname}</span>
+                          <span className="entity-name nickname">{post.userNickname}</span>
                           <span className="time">{post.createdAt}</span>
                         </div>
                       </div>
@@ -216,7 +216,7 @@ export const SearchPage = () => {
                   {result.topics.map((topic) => (
                     <Link key={topic.id} to={`/topics/${topic.id}`} className="topic-item">
                       <div className="topic-info">
-                        <div className="page-section-title topic-name">{topic.name}</div>
+                        <div className="entity-name topic-name">{topic.name}</div>
                         <div className="topic-desc">{topic.description}</div>
                       </div>
                       <span className="posts-count tabular-nums">{formatCount(topic.postsCount)}帖子</span>

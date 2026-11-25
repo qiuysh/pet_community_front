@@ -178,7 +178,7 @@ export const ActivitySignInPage = () => {
                         className="w-8 h-8 rounded-full"
                       />
                       <div>
-                        <div className="page-section-title">{record.userNickname}</div>
+                        <div className="entity-name">{record.userNickname}</div>
                         <div className="text-xs text-brown-muted">{formatTime(record.signInTime)}</div>
                       </div>
                     </div>

@@ -38,6 +38,8 @@
         border-radius: $border-radius-base;
         color: $text-secondary;
         font-size: $font-size-sm;
+        // 筛选控件不是标题：选中态靠背景/边框/文字颜色区分，不靠字重
+        font-weight: 400;
         cursor: pointer;
         transition: background-color $duration-base, color $duration-base, border-color $duration-base;
 
@@ -46,7 +48,6 @@
           background: $primary-soft;
           border-color: $primary-text;
           color: $primary-text;
-          font-weight: 600;
         }
 
         &:hover {
@@ -89,6 +90,12 @@
     }
 
     .ranking-list {
+      // 只有区块标题（h2 .page-section-title）与页标题（h1 .page-content-title）加粗；
+      // 列表里的昵称 / 话题名是内容，不是标题，覆盖 .entity-name 的 600 为常规字重。
+      .entity-name {
+        font-weight: 400;
+      }
+
       .ranking-item {
         display: flex;
         align-items: center;
@@ -112,7 +119,6 @@
           background: $border-color;
           color: $text-secondary;
           font-size: $font-size-sm;
-          font-weight: 600;
           display: flex;
           align-items: center;
           justify-content: center;

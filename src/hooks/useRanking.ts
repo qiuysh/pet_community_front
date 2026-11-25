@@ -2,6 +2,7 @@ import { useSearchParams } from 'react-router-dom';
 import { getHotRanking } from '../api/discovery';
 import { useAsyncEffect } from './useAsync';
 import { RankingResponse } from '../types/discovery';
+import { reportError } from '../utils/errorReport';
 
 export type RankingPeriod = 'day' | 'week' | 'month';
 
@@ -28,7 +29,7 @@ export function useRanking() {
   const { loading, data } = useAsyncEffect(
     () => getHotRanking(period),
     [period],
-    { onError: (err) => console.error('加载排行榜失败', err) },
+    { onError: (err) => reportError('加载排行榜', err, '榜单加载失败，请稍后重试') },
   );
 
   const setPeriod = (next: RankingPeriod) => {

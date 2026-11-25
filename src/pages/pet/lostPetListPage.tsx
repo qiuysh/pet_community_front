@@ -53,7 +53,7 @@ export function LostPetListPage() {
       <div className="sticky top-[var(--user-header-offset,56px)] z-10 bg-white shadow-card">
         <div className="page-shell flex items-center justify-between gap-3 px-4 py-3">
           <div className="min-w-0">
-            <h1 className="page-bar-title">寻宠启事</h1>
+            <h1 className="page-content-title">寻宠启事</h1>
             <p className="text-xs text-brown-secondary mt-0.5 truncate">社区互助，帮毛孩早日回家</p>
           </div>
           {isLoggedIn ? (

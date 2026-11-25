@@ -189,7 +189,7 @@ export const AdoptDetailPage = () => {
               size="md"
             />
             <div>
-              <div className="page-section-title">{adopt.userNickname}</div>
+              <div className="entity-name">{adopt.userNickname}</div>
               <div className="text-xs text-brown-muted">{adopt.createdAt}</div>
             </div>
           </div>
@@ -244,7 +244,7 @@ export const AdoptDetailPage = () => {
                           name={app.userNickname}
                           size="sm"
                         />
-                        <span className="page-section-title truncate">
+                        <span className="entity-name truncate">
                           {app.userNickname}
                         </span>
                         <span className="text-xs text-brown-muted shrink-0">
@@ -302,7 +302,7 @@ export const AdoptDetailPage = () => {
                         name={item.userNickname}
                         size="sm"
                       />
-                      <span className="page-section-title">{item.userNickname}</span>
+                      <span className="entity-name">{item.userNickname}</span>
                       <span className="ml-auto text-xs text-brown-muted">{item.createdAt}</span>
                     </div>
                     <p className="mt-2 whitespace-pre-wrap text-sm text-brown-secondary">

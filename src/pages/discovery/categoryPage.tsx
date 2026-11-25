@@ -219,7 +219,7 @@ export const CategoryPage = () => {
             <div className="post-user">
               <Avatar src={post.userAvatar || getDefaultUserAvatar()} name={post.userNickname} className="post-avatar" />
               <div className="post-user-info">
-                <span className="page-section-title post-nickname">{post.userNickname}</span>
+                <span className="entity-name post-nickname">{post.userNickname}</span>
                 <span className="post-time">{formatRelativeTime(post.createdAt)}</span>
               </div>
             </div>

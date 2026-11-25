@@ -180,14 +180,14 @@
 
   /*
    * 前台标题三档（全站统一，禁止再散写字号/字重）：
-   * 1. .page-bar-title     吸顶/工具条页名  16 / 500
+   * 1. .page-bar-title     吸顶/工具条页名  18 / 600
    * 2. .page-section-title 列表区块标题      18 / 600
    * 3. .page-content-title 页面主标题/实体名/发现页头/登录卡  22 / 600
    * 禁止 text-lg/xl、font-bold(700)、裸 px 当页标题；一律套三档类或 $font-size-*。
    */
   .page-bar-title {
-    font-size: var(--font-size-base, 16px);
-    font-weight: 500;
+    font-size: var(--font-size-large, 18px);
+    font-weight: 600;
     line-height: 1.4;
     text-wrap: balance;
     color: var(--color-brown);
@@ -201,6 +201,18 @@
   }
   .page-content-title {
     font-size: var(--font-size-title, 22px);
+    font-weight: 600;
+    line-height: 1.4;
+    text-wrap: balance;
+    color: var(--color-brown);
+  }
+  /*
+   * 列表实体名（昵称 / 话题名 / 作品名 / 卡片标题）：16 / 600。
+   * 不是标题档，专用于列表行主文字，与 .page-section-title（18 / 600 区块标题）分层，
+   * 避免「区块标题」与「每行名字」撞成同一字号导致层级塌陷。
+   */
+  .entity-name {
+    font-size: var(--font-size-base, 16px);
     font-weight: 600;
     line-height: 1.4;
     text-wrap: balance;

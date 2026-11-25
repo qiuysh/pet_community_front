@@ -127,7 +127,7 @@ export const AwardSetting = ({ submissions, selectedAward, onAwardChange, onSubm
                   className="w-4 h-4 rounded border-border-light"
                 />
                 <span className="flex-1 min-w-0">
-                  <span className="page-section-title block truncate">{submission.title}</span>
+                  <span className="entity-name block truncate">{submission.title}</span>
                   <span className="block text-xs text-brown-muted">{submission.votesCount} 票</span>
                 </span>
               </label>

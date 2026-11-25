@@ -80,6 +80,17 @@ describe('UI 设计规范与代码一致', () => {
     expect(body).not.toMatch(/Body 1[^|\n]*\|\s*15px/);
   });
 
+  it('3.2 列表实体名有独立类，不与区块标题撞档', () => {
+    const nameBlock = /\.entity-name\s*\{([^}]*)\}/.exec(appCssSource);
+    expect(nameBlock, 'app.css 缺少 .entity-name 类').not.toBeNull();
+    expect(nameBlock![1]).toMatch(/font-size:\s*var\(--font-size-base/);
+    expect(nameBlock![1]).toMatch(/font-weight:\s*600/);
+    // 区块标题仍是 18px，两者不得同档
+    const sectionBlock = /\.page-section-title\s*\{([^}]*)\}/.exec(appCssSource);
+    expect(sectionBlock![1]).toMatch(/font-size:\s*var\(--font-size-large/);
+    expect(section('3.2')).toContain('.entity-name');
+  });
+
   it('3.4 间距表带 SCSS Token 映射', () => {
     expect(section('3.4')).toContain('$spacing-lg');
     expect(section('3.4')).toContain('$spacing-sm');
