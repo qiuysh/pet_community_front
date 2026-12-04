@@ -90,7 +90,7 @@ export function Input({
       disabled={disabled}
       aria-invalid={invalid || undefined}
       data-invalid={invalid || undefined}
-      className={joinClass(controlExtra, controlFocusTone[tone], invalid && 'border-error motion-shake', className)}
+      className={joinClass(controlExtra, controlFocusTone[tone], invalid && 'border-2 border-error motion-shake', className)}
       onChange={onChange as ((e: ChangeEvent<HTMLInputElement>) => void) | undefined}
       {...rest}
     />
@@ -117,7 +117,7 @@ export function Textarea({
       disabled={disabled}
       aria-invalid={invalid || undefined}
       data-invalid={invalid || undefined}
-      className={joinClass(controlExtra, controlFocusTone[tone], 'resize-none', invalid && 'border-error motion-shake', className)}
+      className={joinClass(controlExtra, controlFocusTone[tone], 'resize-none', invalid && 'border-2 border-error motion-shake', className)}
       onChange={onChange as ((e: ChangeEvent<HTMLTextAreaElement>) => void) | undefined}
       {...rest}
     />
@@ -156,9 +156,9 @@ const selectItemSelected: Record<'primary' | 'secondary', string> = {
   secondary: 'data-[selected=true]:bg-secondary-soft data-[selected=true]:text-secondary-dark',
 };
 
-/** 校验失败聚焦态：后台加粗红边 + 抖动，与其他控件反馈一致；不叠红环（与焦点环青竹冲突），前台保留红环反馈 */
+/** 校验失败态：前后台统一 2px 红边 + 抖动；后台不叠红环（与青竹焦点环冲突），前台保留红环反馈 */
 const selectInvalidTone: Record<'primary' | 'secondary', string> = {
-  primary: 'border-error data-[focus-visible=true]:ring-error/20 data-[focus-visible=true]:border-error',
+  primary: 'border-2 border-error data-[focus-visible=true]:ring-error/20 data-[focus-visible=true]:border-error',
   secondary: 'border-2 border-error',
 };
 

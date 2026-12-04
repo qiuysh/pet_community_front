@@ -13,9 +13,13 @@ describe('Input', () => {
     expect(onChange).toHaveBeenCalled();
   });
 
-  it('marks invalid state', () => {
+  it('marks invalid state with 2px red border and shake', () => {
     render(<Input invalid aria-label="标题" />);
-    expect(screen.getByLabelText('标题')).toHaveAttribute('aria-invalid', 'true');
+    const input = screen.getByLabelText('标题');
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(input.className).toContain('border-2');
+    expect(input.className).toContain('border-error');
+    expect(input.className).toContain('motion-shake');
   });
 });
 
@@ -23,6 +27,15 @@ describe('Textarea', () => {
   it('renders multiline control', () => {
     render(<Textarea placeholder="介绍" rows={3} aria-label="介绍" />);
     expect(screen.getByPlaceholderText('介绍')).toBeInTheDocument();
+  });
+
+  it('marks invalid state with 2px red border and shake', () => {
+    render(<Textarea invalid aria-label="介绍" />);
+    const textarea = screen.getByLabelText('介绍');
+    expect(textarea).toHaveAttribute('aria-invalid', 'true');
+    expect(textarea.className).toContain('border-2');
+    expect(textarea.className).toContain('border-error');
+    expect(textarea.className).toContain('motion-shake');
   });
 });
 
@@ -78,6 +91,18 @@ describe('控件聚焦色 tone', () => {
     expect(cls).toContain('focus-visible:border-secondary-dark');
     expect(cls).toContain('focus-visible:ring-secondary-dark/30');
     expect(cls).not.toContain('outline-none');
+  });
+
+  it('secondary 日期控件聚焦只用青竹，默认保持蜜桃', () => {
+    const sec = render(<DateTimePicker tone="secondary" aria-label="青竹日期" />).container;
+    const secCls = sec.querySelector('[class*="ring-secondary-dark"]')?.className ?? '';
+    expect(secCls).toContain('data-[focus-within=true]:ring-secondary-dark/30');
+    expect(secCls).not.toContain('ring-primary');
+
+    const pri = render(<DateTimePicker aria-label="默认日期" />).container;
+    const priCls = pri.querySelector('[class*="ring-primary"]')?.className ?? '';
+    expect(priCls).toContain('data-[focus-within=true]:ring-primary/20');
+    expect(priCls).not.toContain('ring-secondary-dark');
   });
 
   it('secondary 开关聚焦青竹，默认开关聚焦蜜桃', () => {
@@ -141,6 +166,8 @@ describe('校验失败态红环清理', () => {
     );
     const priTrigger = pri.container.querySelector('.select__trigger')?.className ?? '';
     expect(priTrigger).toContain('ring-error/20');
+    expect(priTrigger).toContain('border-2');
+    expect(priTrigger).toContain('motion-shake');
   });
 
   it('后台日期控件校验失败红边加粗 + 抖动、不叠红环，前台保留红环反馈', () => {
@@ -152,6 +179,7 @@ describe('校验失败态红环清理', () => {
 
     const pri = render(<DateTimePicker invalid aria-label="前台校验日期" />);
     expect(pri.container.innerHTML).toContain('ring-error/20');
+    expect(pri.container.innerHTML).toContain('border-2');
     expect(pri.container.innerHTML).toContain('motion-shake');
   });
 });

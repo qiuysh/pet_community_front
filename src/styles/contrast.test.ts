@@ -5,7 +5,7 @@
  * 依据：.ai/design/design-system.md（配色对比度分层）。
  * 口径：WCAG 2.1 —— 正文 4.5:1，图形/UI 组件与大字号 3:1。
  */
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -151,19 +151,42 @@ describe('聚焦色双态（前台蜜桃 / 后台青竹）', () => {
     expect(globalScssSource).toMatch(/body:has\(\.admin-scope\)\s+\[data-slot='toast-region'\]/);
   });
 
-  it('portal 到 body 的后台弹层（Modal / Select / DatePicker）都自带 admin-scope', () => {
-    // 这三个 HeroUI 弹层都 portal 到 body，跳出 AdminLayout 的作用域；
-    // 若不在弹层节点上挂 admin-scope，内部控件焦点环会回退到蜜桃。
-    const portalSources = [
-      'src/components/ui/modal.tsx',
-      'src/components/ui/input.tsx',
-      'src/components/ui/dateTimePicker.tsx',
-    ];
-    portalSources.forEach((path) => {
-      const src = read(path);
-      expect(src, `${path} 未给 secondary tone 的 portal 弹层挂 admin-scope`).toMatch(
+  it('portal 到 body 的弹层都自带 admin-scope（自动扫描，新增弹层不漏）', () => {
+    // 风险守卫：新增 portal 弹层若忘了按 tone 挂 admin-scope，后台弹层内控件
+    // 会跳出 body:has(.admin-scope) 的作用域、回退到蜜桃焦点环。
+    // 自动扫描 components/ui 下所有标注「portal 到 body」的控件，避免硬编码清单漏新增。
+    const uiDir = 'src/components/ui';
+    const portalFiles = readdirSync(resolve(process.cwd(), uiDir)).filter(
+      (f) => f.endsWith('.tsx') && !f.includes('.test.') && read(`${uiDir}/${f}`).includes('portal 到 body'),
+    );
+    expect(portalFiles.length, '未发现任何 portal 弹层，守卫可能失效').toBeGreaterThan(0);
+    // ConfirmDialog 前后台共用，只能靠 body:has(.admin-scope) 判定，禁止自身挂作用域
+    const allowNoScope = ['confirmDialog.tsx'];
+    portalFiles.forEach((f) => {
+      if (allowNoScope.includes(f)) return;
+      const src = read(`${uiDir}/${f}`);
+      expect(src, `${f} 未给 secondary tone 的 portal 弹层挂 admin-scope`).toMatch(
         /tone === 'secondary' \? 'admin-scope' : ''/,
       );
+    });
+  });
+
+  it('共用输入控件的 focus 环都做了 primary/secondary 双态分流（自动扫描）', () => {
+    // 风险守卫：新增共用输入控件若只写蜜桃 focus 环、忘了加 tone 分流，
+    // 后台调用时会露出蜜桃环。扫描 components/ui 下含 focus 环的控件，
+    // 凡带 ring-primary（蜜桃）的必须同时有 secondary-dark（青竹）分流。
+    const uiDir = 'src/components/ui';
+    const focusFiles = readdirSync(resolve(process.cwd(), uiDir)).filter(
+      (f) => f.endsWith('.tsx') && !f.includes('.test.') && /focus-visible:ring|data-\[focus[^\]]*\]:ring/.test(read(`${uiDir}/${f}`)),
+    );
+    expect(focusFiles.length, '未发现任何带 focus 环的控件，守卫可能失效').toBeGreaterThan(0);
+    // Dropdown 是前台操作菜单，不走后台 tone 体系
+    const frontOnly = ['dropdown.tsx'];
+    focusFiles.forEach((f) => {
+      if (frontOnly.includes(f)) return;
+      const src = read(`${uiDir}/${f}`);
+      if (!/ring-primary/.test(src)) return;
+      expect(src, `${f} 有蜜桃 focus 环但缺 secondary-dark 分流`).toContain('secondary-dark');
     });
   });
 
@@ -198,7 +221,7 @@ describe('聚焦色双态（前台蜜桃 / 后台青竹）', () => {
     expect(adminUiSrc).not.toContain('controlInvalid');
     // 控件自身仍自带聚焦环与校验失败反馈（bridge 剥离后由底层提供，不影响前台）
     expect(inputSrc).toContain('controlFocusTone');
-    expect(inputSrc).toContain("invalid && 'border-error motion-shake'");
+    expect(inputSrc).toContain("invalid && 'border-2 border-error motion-shake'");
     expect(inputSrc).toContain('aria-invalid');
     // 输入框 / 数字框不再叠 outline-none 补丁（全局 outline 已由后台作用域统一关闭）
     expect(inputSrc).not.toContain('focus-visible:outline-none');

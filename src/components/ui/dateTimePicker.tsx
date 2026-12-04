@@ -75,9 +75,9 @@ const groupTone: Record<DateTimePickerTone, string> = {
     'border-border hover:border-secondary/40 data-[focus-within=true]:border-secondary-dark data-[focus-within=true]:ring-2 data-[focus-within=true]:ring-secondary-dark/30',
 };
 
-/** 校验失败态：后台加粗红边 + 抖动、不叠红环（聚焦环走 tone 青竹）；前台保留红环反馈 + 抖动 */
+/** 校验失败态：前后台统一 2px 红边 + 抖动；后台不叠红环（聚焦环走 tone 青竹），前台保留红环反馈 */
 const groupInvalidTone: Record<DateTimePickerTone, string> = {
-  primary: 'border-error data-[focus-within=true]:ring-error/20 motion-shake',
+  primary: 'border-2 border-error data-[focus-within=true]:ring-error/20 motion-shake',
   secondary: 'border-2 border-error motion-shake',
 };
 
