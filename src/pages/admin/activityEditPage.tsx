@@ -2,7 +2,10 @@ import { useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useToast } from '../../components/toast';
 import { useAsyncEffect, useAsync } from '../../hooks/useAsync';
+import { useFormErrors, type FormErrors } from '../../hooks/useFormErrors';
 import { useUnsavedChanges } from '../../hooks/useUnsavedChanges';
+import { validateActivityForm } from '../../utils/validators';
+import { FieldError } from '../../components/ui';
 import {
   getActivityDetail,
   updateActivity,
@@ -30,6 +33,10 @@ import {
   ACTIVITY_DESCRIPTION_MAX,
   ACTIVITY_TITLE_MAX,
 } from '../../constants/activity';
+
+const ACTIVITY_FIELDS = [
+  'title', 'description', 'startTime', 'endTime', 'maxParticipants', 'maxSubmissions', 'votesPerDay',
+] as const;
 
 export const ActivityEditPage = () => {
   const navigate = useNavigate();
@@ -86,12 +93,16 @@ export const ActivityEditPage = () => {
     requireApproval: false,
   });
   const baselineRef = useRef<string | null>(null);
+  const { errors, showErrors, clearError, formRef } = useFormErrors(ACTIVITY_FIELDS);
   const isDirty =
     baselineRef.current !== null && JSON.stringify(formData) !== baselineRef.current;
   const unsavedDialog = useUnsavedChanges(isDirty && !loading && !deleting && !publishing);
 
   const setField = <K extends keyof typeof formData>(key: K, value: (typeof formData)[K]) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
+    if ((ACTIVITY_FIELDS as readonly string[]).includes(key)) {
+      clearError(key as (typeof ACTIVITY_FIELDS)[number]);
+    }
   };
 
   const uploadImage = async (
@@ -128,16 +139,12 @@ export const ActivityEditPage = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!formData.title.trim()) {
-      toast.warning('请填写活动标题');
-      return;
-    }
-    if (!formData.description.trim()) {
-      toast.warning('请填写活动描述');
-      return;
-    }
-    if (!formData.startTime || !formData.endTime) {
-      toast.warning('请选择活动开始和结束时间');
+    const formErrors = validateActivityForm(formData, {
+      titleMax: ACTIVITY_TITLE_MAX,
+      descriptionMax: ACTIVITY_DESCRIPTION_MAX,
+    }) as FormErrors<(typeof ACTIVITY_FIELDS)[number]>;
+    if (Object.keys(formErrors).length > 0) {
+      showErrors(formErrors);
       return;
     }
 
@@ -223,7 +230,7 @@ export const ActivityEditPage = () => {
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-6">
         <div>
           <AdminLabel required>活动标题</AdminLabel>
           <AdminInput
@@ -233,7 +240,10 @@ export const ActivityEditPage = () => {
             placeholder="请输入活动标题…"
             maxLength={ACTIVITY_TITLE_MAX}
             disabled={!isDraft}
+            invalid={!!errors.title}
+            aria-describedby={errors.title ? 'edit-activity-title-error' : undefined}
           />
+          <FieldError id="edit-activity-title-error">{errors.title}</FieldError>
         </div>
 
         <div>
@@ -258,7 +268,10 @@ export const ActivityEditPage = () => {
             rows={4}
             maxLength={ACTIVITY_DESCRIPTION_MAX}
             disabled={!isDraft}
+            invalid={!!errors.description}
+            aria-describedby={errors.description ? 'edit-activity-description-error' : undefined}
           />
+          <FieldError id="edit-activity-description-error">{errors.description}</FieldError>
         </div>
 
         <div className="grid grid-cols-2 gap-4">
@@ -327,7 +340,9 @@ export const ActivityEditPage = () => {
               value={formData.startTime}
               onChange={(value) => setField('startTime', value)}
               disabled={!isDraft}
+              invalid={!!errors.startTime}
             />
+            <FieldError id="edit-activity-start-error">{errors.startTime}</FieldError>
           </div>
           <div>
             <AdminLabel required>结束时间</AdminLabel>
@@ -336,7 +351,9 @@ export const ActivityEditPage = () => {
               value={formData.endTime}
               onChange={(value) => setField('endTime', value)}
               disabled={!isDraft}
+              invalid={!!errors.endTime}
             />
+            <FieldError id="edit-activity-end-error">{errors.endTime}</FieldError>
           </div>
         </div>
 
@@ -348,7 +365,10 @@ export const ActivityEditPage = () => {
               value={formData.maxParticipants}
               onChange={(e) => setField('maxParticipants', e.target.value)}
               min={0}
+              invalid={!!errors.maxParticipants}
+              aria-describedby={errors.maxParticipants ? 'edit-activity-max-participants-error' : undefined}
             />
+            <FieldError id="edit-activity-max-participants-error">{errors.maxParticipants}</FieldError>
           </div>
           <div>
             <AdminLabel>每人每日票数</AdminLabel>
@@ -358,7 +378,10 @@ export const ActivityEditPage = () => {
               onChange={(e) => setField('votesPerDay', e.target.value)}
               min={1}
               max={50}
+              invalid={!!errors.votesPerDay}
+              aria-describedby={errors.votesPerDay ? 'edit-activity-votes-error' : undefined}
             />
+            <FieldError id="edit-activity-votes-error">{errors.votesPerDay}</FieldError>
           </div>
         </div>
 
@@ -371,7 +394,10 @@ export const ActivityEditPage = () => {
               onChange={(e) => setField('maxSubmissions', e.target.value)}
               min={1}
               max={10}
+              invalid={!!errors.maxSubmissions}
+              aria-describedby={errors.maxSubmissions ? 'edit-activity-max-submissions-error' : undefined}
             />
+            <FieldError id="edit-activity-max-submissions-error">{errors.maxSubmissions}</FieldError>
           </div>
           <div className="flex items-end pb-2">
             <AdminCheckbox
@@ -407,18 +433,6 @@ export const ActivityEditPage = () => {
           </AdminButton>
           <Link to="/admin/activities" className={adminButtonClass({ variant: 'outline' })}>
             返回列表
-          </Link>
-          <Link
-            to={`/admin/activities/${id}/registrations`}
-            className={adminButtonClass({ variant: 'outline' })}
-          >
-            报名审核
-          </Link>
-          <Link
-            to={`/admin/activities/${id}/vote`}
-            className={adminButtonClass({ variant: 'outline' })}
-          >
-            评选管理
           </Link>
         </div>
       </form>

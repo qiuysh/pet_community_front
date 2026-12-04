@@ -3,6 +3,7 @@ import type { SystemNotification, CreateNotificationRequest, UpdateNotificationR
 import { createNotification, updateNotification } from '../../api/admin';
 import { useToast } from '../toast';
 import { useFormErrors, type FormErrors } from '../../hooks/useFormErrors';
+import { validators, validateForm, type ValidationRule } from '../../utils/validators';
 import { FieldError, Modal } from '../ui';
 import { AdminButton } from './adminButton';
 import { AdminChip } from './adminChip';
@@ -27,6 +28,7 @@ const targetTypes = [
 ];
 
 const FORM_ID = 'notification-form';
+const NOTIFICATION_FIELDS = ['title', 'content', 'targetIds', 'publishAt'] as const;
 
 export function NotificationForm({ notification, onClose, onSuccess }: NotificationFormProps) {
   const { success, error } = useToast();
@@ -37,7 +39,7 @@ export function NotificationForm({ notification, onClose, onSuccess }: Notificat
   const [targetIds, setTargetIds] = useState('');
   const [publishAt, setPublishAt] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const { errors, showErrors, clearError, formRef } = useFormErrors(['title', 'content'] as const);
+  const { errors, showErrors, clearError, formRef } = useFormErrors(NOTIFICATION_FIELDS);
 
   useEffect(() => {
     if (notification) {
@@ -57,9 +59,20 @@ export function NotificationForm({ notification, onClose, onSuccess }: Notificat
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const next: FormErrors<'title' | 'content'> = {};
-    if (!title.trim()) next.title = '请填写通知标题';
-    if (!content.trim()) next.content = '请填写通知内容';
+    const rules: Record<string, ValidationRule[]> = {
+      title: [validators.required('请填写通知标题'), validators.maxLength(100, '通知标题最多100个字符')],
+      content: [validators.required('请填写通知内容'), validators.maxLength(5000, '通知内容最多5000个字符')],
+    };
+    // 编辑旧通知时原定时时间可能已过，强制未来校验会阻断保存；仅新建时校验
+    if (!notification) {
+      rules.publishAt = [validators.futureDateTime('定时推送时间必须晚于当前时间')];
+    }
+    if (targetType !== 0) {
+      rules.targetIds = [validators.required('请填写目标用户ID')];
+    }
+    const next = validateForm({ title, content, targetIds, publishAt }, rules) as FormErrors<
+      (typeof NOTIFICATION_FIELDS)[number]
+    >;
     if (Object.keys(next).length > 0) {
       showErrors(next);
       return;
@@ -188,11 +201,17 @@ export function NotificationForm({ notification, onClose, onSuccess }: Notificat
               id="notification-target-ids"
               name="targetIds"
               value={targetIds}
-              onChange={(e) => setTargetIds(e.target.value)}
+              onChange={(e) => {
+                setTargetIds(e.target.value);
+                clearError('targetIds');
+              }}
               placeholder="如: 1,2,3 或 1 2 3…"
               autoComplete="off"
               spellCheck={false}
+              invalid={!!errors.targetIds}
+              aria-describedby={errors.targetIds ? 'notification-target-ids-error' : undefined}
             />
+            <FieldError id="notification-target-ids-error">{errors.targetIds}</FieldError>
           </div>
         )}
 
@@ -202,8 +221,13 @@ export function NotificationForm({ notification, onClose, onSuccess }: Notificat
             id="notification-publish-at"
             aria-label="定时推送时间"
             value={publishAt}
-            onChange={setPublishAt}
+            onChange={(v) => {
+              setPublishAt(v);
+              clearError('publishAt');
+            }}
+            invalid={!!errors.publishAt}
           />
+          <FieldError id="notification-publish-at-error">{errors.publishAt}</FieldError>
           <AdminHint>留空则立即发送（保存为草稿）</AdminHint>
         </div>
 

@@ -5,17 +5,6 @@
  * - 徽章可用 rounded-full
  */
 
-const controlBase =
-  'w-full h-10 px-3 border border-border rounded-sm text-sm text-brown bg-white ' +
-  'placeholder:text-brown-muted transition-colors ' +
-  'hover:border-secondary/40 ' +
-  'focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary-dark/30 focus-visible:border-secondary-dark ' +
-  'disabled:bg-muted disabled:text-brown-muted disabled:cursor-not-allowed disabled:hover:border-border';
-
-const selectChevron =
-  "bg-[url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 fill=%27none%27 viewBox=%270 0 24 24%27 stroke=%27%238B929A%27%3E%3Cpath stroke-linecap=%27round%27 stroke-linejoin=%27round%27 stroke-width=%272%27 d=%27M19 9l-7 7-7-7%27/%3E%3C/svg%3E')] " +
-  'bg-no-repeat bg-[length:1rem] bg-[right_0.75rem_center]';
-
 const actionBase =
   'inline-flex items-center justify-center px-1.5 py-1 text-sm font-medium bg-transparent transition-colors ' +
   'focus:outline-none focus-visible:underline ' +
@@ -68,26 +57,8 @@ export const adminUi = {
   tabActive: 'bg-secondary-soft text-secondary-dark',
   tabInactive: 'bg-soft text-brown-secondary hover:bg-muted',
 
-  /** 文本输入 */
-  input: controlBase,
-  /** 下拉：统一高度、自定义箭头、可点光标 */
-  select: `${controlBase} appearance-none cursor-pointer pr-10 ${selectChevron}`,
-  /** 时间：与输入同高，日历指示器可交互 */
-  datetime:
-    `${controlBase} cursor-pointer ` +
-    '[&::-webkit-calendar-picker-indicator]:cursor-pointer ' +
-    '[&::-webkit-calendar-picker-indicator]:opacity-50 ' +
-    'hover:[&::-webkit-calendar-picker-indicator]:opacity-100 ' +
-    '[&::-webkit-calendar-picker-indicator]:transition-opacity',
-  textarea:
-    'w-full min-h-[6rem] px-3 py-2.5 border border-border rounded-sm text-sm text-brown bg-white ' +
-    'placeholder:text-brown-muted transition-colors resize-none ' +
-    'hover:border-secondary/40 ' +
-    'focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary-dark/30 focus-visible:border-secondary-dark ' +
-    'disabled:bg-muted disabled:text-brown-muted disabled:cursor-not-allowed',
   label: 'block text-sm font-medium text-brown-secondary mb-1.5',
   hint: 'mt-1 text-xs text-brown-muted',
-  controlInvalid: 'border-error hover:border-error focus-visible:ring-error/20 focus-visible:border-error',
 
   /** 表格行内操作（无背景，仅文字色） */
   actions: 'inline-flex items-center gap-3 flex-wrap',
@@ -127,19 +98,4 @@ export function adminActionClass(tone: AdminActionTone = 'neutral'): string {
     default:
       return adminUi.actionNeutral;
   }
-}
-
-export function adminControlClass(
-  kind: 'input' | 'select' | 'datetime' | 'textarea' = 'input',
-  invalid = false,
-): string {
-  const base =
-    kind === 'select'
-      ? adminUi.select
-      : kind === 'datetime'
-        ? adminUi.datetime
-        : kind === 'textarea'
-          ? adminUi.textarea
-          : adminUi.input;
-  return invalid ? `${base} ${adminUi.controlInvalid}` : base;
 }

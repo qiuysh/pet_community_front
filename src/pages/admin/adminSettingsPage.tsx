@@ -9,9 +9,14 @@ import { AdminButton } from '../../components/admin/adminButton';
 import { AdminTabs } from '../../components/admin/adminTabs';
 import { AdminSwitch } from '../../components/admin/adminSwitch';
 import { AdminPageHeader } from '../../components/admin/adminFilterToolbar';
+import { FieldError } from '../../components/ui';
 import { adminUi } from '../../styles/adminUi';
 import { useAdminTabQuery } from '../../hooks/useAdminTabQuery';
+import { useFormErrors, type FormErrors } from '../../hooks/useFormErrors';
+import { validators, validateForm } from '../../utils/validators';
 import { applySiteConfig } from '../../stores/siteConfigStore';
+
+const SITE_FIELDS = ['siteName', 'siteLogo', 'siteDescription', 'siteICP'] as const;
 
 type TabType = 'site' | 'audit';
 const SETTINGS_TABS = ['site', 'audit'] as const;
@@ -29,6 +34,7 @@ export function AdminSettingsPage() {
     autoAuditEnabled: false,
     sensitiveFilterEnabled: false,
   });
+  const { errors, showErrors, clearError, formRef } = useFormErrors(SITE_FIELDS);
 
   const {
     siteConfig,
@@ -95,6 +101,18 @@ export function AdminSettingsPage() {
   );
 
   const handleSiteSubmit = async () => {
+    const rules = {
+      siteName: [validators.required('请输入网站名称'), validators.maxLength(100, '网站名称最多100个字符')],
+      siteLogo: [validators.url('网站LOGO必须是有效的 http/https 地址')],
+      siteDescription: [validators.maxLength(500, '网站描述最多500个字符')],
+      siteICP: [validators.maxLength(50, 'ICP备案号最多50个字符')],
+    };
+    const formErrors = validateForm(siteForm, rules) as FormErrors<(typeof SITE_FIELDS)[number]>;
+    if (Object.keys(formErrors).length > 0) {
+      showErrors(formErrors);
+      return;
+    }
+
     setIsSaving(true);
     const success = await handleUpdateSiteConfig(siteForm);
     setIsSaving(false);
@@ -151,19 +169,33 @@ export function AdminSettingsPage() {
 
       <div className="px-6 py-6">
         {activeTab === 'site' && (
-          <div className="space-y-6">
+          <form
+            ref={formRef}
+            noValidate
+            onSubmit={(e) => {
+              e.preventDefault();
+              void handleSiteSubmit();
+            }}
+            className="space-y-6"
+          >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <AdminLabel htmlFor="site-name">网站名称</AdminLabel>
+                <AdminLabel htmlFor="site-name" required>网站名称</AdminLabel>
                 <AdminInput
                   id="site-name"
                   name="siteName"
                   type="text"
                   value={siteForm.siteName}
-                  onChange={(e) => setSiteForm({ ...siteForm, siteName: e.target.value })}
+                  onChange={(e) => {
+                    setSiteForm({ ...siteForm, siteName: e.target.value });
+                    clearError('siteName');
+                  }}
                   placeholder="请输入网站名称…"
                   autoComplete="off"
+                  invalid={!!errors.siteName}
+                  aria-describedby={errors.siteName ? 'site-name-error' : undefined}
                 />
+                <FieldError id="site-name-error">{errors.siteName}</FieldError>
               </div>
               <div>
                 <AdminLabel htmlFor="site-logo">网站LOGO URL</AdminLabel>
@@ -172,10 +204,16 @@ export function AdminSettingsPage() {
                   name="siteLogo"
                   type="url"
                   value={siteForm.siteLogo}
-                  onChange={(e) => setSiteForm({ ...siteForm, siteLogo: e.target.value })}
+                  onChange={(e) => {
+                    setSiteForm({ ...siteForm, siteLogo: e.target.value });
+                    clearError('siteLogo');
+                  }}
                   placeholder="https://example.com/logo.png…"
                   autoComplete="off"
+                  invalid={!!errors.siteLogo}
+                  aria-describedby={errors.siteLogo ? 'site-logo-error' : undefined}
                 />
+                <FieldError id="site-logo-error">{errors.siteLogo}</FieldError>
               </div>
               <div className="md:col-span-2">
                 <AdminLabel htmlFor="site-description">网站描述</AdminLabel>
@@ -183,10 +221,16 @@ export function AdminSettingsPage() {
                   id="site-description"
                   name="siteDescription"
                   value={siteForm.siteDescription}
-                  onChange={(e) => setSiteForm({ ...siteForm, siteDescription: e.target.value })}
+                  onChange={(e) => {
+                    setSiteForm({ ...siteForm, siteDescription: e.target.value });
+                    clearError('siteDescription');
+                  }}
                   rows={3}
                   placeholder="请输入网站描述…"
+                  invalid={!!errors.siteDescription}
+                  aria-describedby={errors.siteDescription ? 'site-description-error' : undefined}
                 />
+                <FieldError id="site-description-error">{errors.siteDescription}</FieldError>
               </div>
               <div>
                 <AdminLabel htmlFor="site-icp">ICP备案号</AdminLabel>
@@ -195,26 +239,31 @@ export function AdminSettingsPage() {
                   name="siteICP"
                   type="text"
                   value={siteForm.siteICP}
-                  onChange={(e) => setSiteForm({ ...siteForm, siteICP: e.target.value })}
+                  onChange={(e) => {
+                    setSiteForm({ ...siteForm, siteICP: e.target.value });
+                    clearError('siteICP');
+                  }}
                   placeholder="请输入ICP备案号…"
                   autoComplete="off"
                   spellCheck={false}
+                  invalid={!!errors.siteICP}
+                  aria-describedby={errors.siteICP ? 'site-icp-error' : undefined}
                 />
+                <FieldError id="site-icp-error">{errors.siteICP}</FieldError>
               </div>
             </div>
 
             <div className="flex justify-end">
               <AdminButton
-                type="button"
+                type="submit"
                 variant="secondary"
-                onClick={handleSiteSubmit}
                 disabled={isSaving || loading}
                 loading={isSaving}
               >
                 {isSaving ? '保存中…' : '保存配置'}
               </AdminButton>
             </div>
-          </div>
+          </form>
         )}
 
         {activeTab === 'audit' && (

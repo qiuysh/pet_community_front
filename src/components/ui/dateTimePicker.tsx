@@ -72,7 +72,13 @@ const groupTone: Record<DateTimePickerTone, string> = {
   primary:
     'border-border hover:border-primary-text/40 data-[focus-within=true]:border-primary-text data-[focus-within=true]:ring-2 data-[focus-within=true]:ring-primary/20',
   secondary:
-    'border-border hover:border-secondary/40 data-[focus-within=true]:border-secondary data-[focus-within=true]:ring-2 data-[focus-within=true]:ring-secondary/20',
+    'border-border hover:border-secondary/40 data-[focus-within=true]:border-secondary-dark data-[focus-within=true]:ring-2 data-[focus-within=true]:ring-secondary-dark/30',
+};
+
+/** 校验失败态：后台加粗红边 + 抖动、不叠红环（聚焦环走 tone 青竹）；前台保留红环反馈 + 抖动 */
+const groupInvalidTone: Record<DateTimePickerTone, string> = {
+  primary: 'border-error data-[focus-within=true]:ring-error/20 motion-shake',
+  secondary: 'border-2 border-error motion-shake',
 };
 
 const sizeGroup: Record<'md' | 'sm', string> = {
@@ -132,7 +138,7 @@ export function DateTimePicker({
               bare
                 ? 'rounded-none border-0 bg-transparent shadow-none ring-0 data-[focus-within=true]:ring-0'
                 : `rounded-sm border bg-white ${groupTone[tone]}`,
-              !bare && invalid ? 'border-error data-[focus-within=true]:ring-error/20' : '',
+              !bare && invalid ? groupInvalidTone[tone] : '',
               disabled ? 'bg-muted text-brown-muted cursor-not-allowed' : '',
               groupClassName,
             ]
@@ -156,10 +162,10 @@ export function DateTimePicker({
                 className={[
                   sizeTrigger[size],
                   'inline-flex items-center justify-center rounded-sm text-brown-muted transition-colors',
-                  'focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none',
+                  'focus-visible:ring-2 focus-visible:outline-none',
                   tone === 'secondary'
-                    ? 'hover:bg-secondary-soft hover:text-secondary-dark'
-                    : 'hover:bg-soft hover:text-brown',
+                    ? 'focus-visible:ring-secondary-dark/30 hover:bg-secondary-soft hover:text-secondary-dark'
+                    : 'focus-visible:ring-primary/40 hover:bg-soft hover:text-brown',
                 ].join(' ')}
                 aria-label="打开日历"
               >
@@ -168,7 +174,14 @@ export function DateTimePicker({
             </DateField.Suffix>
           </DateField.Group>
 
-          <DatePicker.Popover className="z-50 flex flex-col gap-3 rounded-sm border border-border-light bg-white p-3 shadow-hover overscroll-contain">
+          <DatePicker.Popover
+            className={[
+              'z-50 flex flex-col gap-3 rounded-sm border border-border-light bg-white p-3 shadow-hover overscroll-contain',
+              // 日历弹层 portal 到 body，跳出外层 .admin-scope；后台弹层自带作用域，
+              // 让 Calendar 内按钮 / 单元格聚焦环统一青竹（前台不加）。
+              tone === 'secondary' ? 'admin-scope' : '',
+            ].join(' ')}
+          >
             <Calendar aria-label={ariaLabel}>
               <Calendar.Header className="mb-2 flex items-center gap-1">
                 <Calendar.YearPickerTrigger className="flex flex-1 items-center gap-1 text-sm font-medium text-brown">

@@ -27,6 +27,20 @@ import { AdminInput, AdminLabel, AdminSelect } from '../../components/admin/admi
 import { AdminTabs } from '../../components/admin/adminTabs';
 import { AdminFilterBar, AdminFilterField, AdminPageHeader } from '../../components/admin/adminFilterToolbar';
 import { adminActionClass, adminUi } from '../../styles/adminUi';
+import { validators, validateForm } from '../../utils/validators';
+
+/** 广告位表单统一校验：返回第一条错误文案，无错误返回 null */
+function validatePosition(name: string, size: string): string | null {
+  const errors = validateForm({ name, size }, {
+    name: [validators.required('请输入广告位名称'), validators.maxLength(50, '广告位名称最多50个字符')],
+    // 后端约定尺寸形如 750x300，与 UI 占位提示一致
+    size: [
+      validators.required('请输入广告位尺寸'),
+      validators.pattern(/^\d+x\d+$/, '广告位尺寸格式应为 宽x高（如 750x300）'),
+    ],
+  });
+  return Object.values(errors)[0] ?? null;
+}
 
 type TabType = 'positions' | 'ads' | 'stats';
 const AD_TABS = ['positions', 'ads', 'stats'] as const;
@@ -152,12 +166,9 @@ export function AdminAdPage() {
     };
 
     const handleCreatePosition = async () => {
-        if (!positionName.trim()) {
-            showErrorToast('请输入广告位名称');
-            return;
-        }
-        if (!positionSize.trim()) {
-            showErrorToast('请输入广告位尺寸');
+        const invalid = validatePosition(positionName, positionSize);
+        if (invalid) {
+            showErrorToast(invalid);
             return;
         }
         try {
@@ -181,12 +192,9 @@ export function AdminAdPage() {
 
     const handleEditPosition = async () => {
         if (!editingPosition) return;
-        if (!positionName.trim()) {
-            showErrorToast('请输入广告位名称');
-            return;
-        }
-        if (!positionSize.trim()) {
-            showErrorToast('请输入广告位尺寸');
+        const invalid = validatePosition(positionName, positionSize);
+        if (invalid) {
+            showErrorToast(invalid);
             return;
         }
         try {

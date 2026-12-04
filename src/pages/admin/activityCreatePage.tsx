@@ -4,7 +4,10 @@ import { ImagePlus } from 'lucide-react';
 import { ICON_SIZE, iconStroke } from '../../styles/iconSize';
 import { useToast } from '../../components/toast';
 import { useAsync } from '../../hooks/useAsync';
+import { useFormErrors, type FormErrors } from '../../hooks/useFormErrors';
 import { useUnsavedChanges } from '../../hooks/useUnsavedChanges';
+import { validateActivityForm } from '../../utils/validators';
+import { FieldError } from '../../components/ui';
 import { createActivity, publishActivity } from '../../api/activity';
 import { ActivityType, ActivityTypeCreateOptions } from '../../types/activity';
 import { toRFC3339 } from '../../utils/activityDateTime';
@@ -43,6 +46,10 @@ const INITIAL_FORM = {
   publishNow: false,
 };
 
+const ACTIVITY_FIELDS = [
+  'title', 'description', 'startTime', 'endTime', 'maxParticipants', 'maxSubmissions', 'votesPerDay',
+] as const;
+
 export const ActivityCreatePage = () => {
   const navigate = useNavigate();
   const toast = useToast();
@@ -53,9 +60,13 @@ export const ActivityCreatePage = () => {
     [formData],
   );
   const unsavedDialog = useUnsavedChanges(isDirty && !loading);
+  const { errors, showErrors, clearError, formRef } = useFormErrors(ACTIVITY_FIELDS);
 
   const setField = <K extends keyof typeof formData>(key: K, value: (typeof formData)[K]) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
+    if ((ACTIVITY_FIELDS as readonly string[]).includes(key)) {
+      clearError(key as (typeof ACTIVITY_FIELDS)[number]);
+    }
   };
 
   const uploadImage = async (
@@ -92,16 +103,12 @@ export const ActivityCreatePage = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!formData.title.trim()) {
-      toast.warning('请填写活动标题');
-      return;
-    }
-    if (!formData.description.trim()) {
-      toast.warning('请填写活动描述');
-      return;
-    }
-    if (!formData.startTime || !formData.endTime) {
-      toast.warning('请选择活动开始和结束时间');
+    const formErrors = validateActivityForm(formData, {
+      titleMax: ACTIVITY_TITLE_MAX,
+      descriptionMax: ACTIVITY_DESCRIPTION_MAX,
+    }) as FormErrors<(typeof ACTIVITY_FIELDS)[number]>;
+    if (Object.keys(formErrors).length > 0) {
+      showErrors(formErrors);
       return;
     }
 
@@ -145,7 +152,7 @@ export const ActivityCreatePage = () => {
         <h1 className={adminUi.pageTitle}>创建活动</h1>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-6">
         <div>
           <AdminLabel required>活动标题</AdminLabel>
           <AdminInput
@@ -154,7 +161,10 @@ export const ActivityCreatePage = () => {
             onChange={(e) => setField('title', e.target.value)}
             placeholder="请输入活动标题…"
             maxLength={ACTIVITY_TITLE_MAX}
+            invalid={!!errors.title}
+            aria-describedby={errors.title ? 'activity-title-error' : undefined}
           />
+          <FieldError id="activity-title-error">{errors.title}</FieldError>
         </div>
 
         <div>
@@ -181,7 +191,10 @@ export const ActivityCreatePage = () => {
             placeholder="请输入活动描述…"
             rows={4}
             maxLength={ACTIVITY_DESCRIPTION_MAX}
+            invalid={!!errors.description}
+            aria-describedby={errors.description ? 'activity-description-error' : undefined}
           />
+          <FieldError id="activity-description-error">{errors.description}</FieldError>
         </div>
 
         <div className="grid grid-cols-2 gap-4">
@@ -257,7 +270,9 @@ export const ActivityCreatePage = () => {
               aria-label="开始时间"
               value={formData.startTime}
               onChange={(value) => setField('startTime', value)}
+              invalid={!!errors.startTime}
             />
+            <FieldError id="activity-start-error">{errors.startTime}</FieldError>
           </div>
           <div>
             <AdminLabel required>结束时间</AdminLabel>
@@ -265,7 +280,9 @@ export const ActivityCreatePage = () => {
               aria-label="结束时间"
               value={formData.endTime}
               onChange={(value) => setField('endTime', value)}
+              invalid={!!errors.endTime}
             />
+            <FieldError id="activity-end-error">{errors.endTime}</FieldError>
           </div>
         </div>
 
@@ -279,7 +296,10 @@ export const ActivityCreatePage = () => {
               onChange={(e) => setField('maxParticipants', e.target.value)}
               placeholder="0 表示不限…"
               min={0}
+              invalid={!!errors.maxParticipants}
+              aria-describedby={errors.maxParticipants ? 'activity-max-participants-error' : undefined}
             />
+            <FieldError id="activity-max-participants-error">{errors.maxParticipants}</FieldError>
             <AdminHint>0 或不填表示不限</AdminHint>
           </div>
           <div>
@@ -291,7 +311,10 @@ export const ActivityCreatePage = () => {
               onChange={(e) => setField('votesPerDay', e.target.value)}
               min={1}
               max={50}
+              invalid={!!errors.votesPerDay}
+              aria-describedby={errors.votesPerDay ? 'activity-votes-error' : undefined}
             />
+            <FieldError id="activity-votes-error">{errors.votesPerDay}</FieldError>
           </div>
         </div>
 
@@ -305,7 +328,10 @@ export const ActivityCreatePage = () => {
               onChange={(e) => setField('maxSubmissions', e.target.value)}
               min={1}
               max={10}
+              invalid={!!errors.maxSubmissions}
+              aria-describedby={errors.maxSubmissions ? 'activity-max-submissions-error' : undefined}
             />
+            <FieldError id="activity-max-submissions-error">{errors.maxSubmissions}</FieldError>
           </div>
           <div className="flex items-end pb-2">
             <AdminCheckbox

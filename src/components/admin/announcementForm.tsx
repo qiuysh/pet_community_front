@@ -3,6 +3,7 @@ import type { Announcement, CreateAnnouncementRequest, UpdateAnnouncementRequest
 import { createAnnouncement, updateAnnouncement } from '../../api/admin';
 import { showSuccessToast, showErrorToast } from '../../utils/toastManager';
 import { useFormErrors, type FormErrors } from '../../hooks/useFormErrors';
+import { validators, validateForm, validateTimeOrder } from '../../utils/validators';
 import { FieldError, Modal } from '../ui';
 import { AdminButton } from './adminButton';
 import { AdminDateTime, AdminInput, AdminLabel, AdminSelect, AdminTextarea } from './adminField';
@@ -20,6 +21,7 @@ const announcementTypes = [
 ];
 
 const FORM_ID = 'announcement-form';
+const ANNOUNCEMENT_FIELDS = ['title', 'content', 'sortOrder', 'endAt'] as const;
 
 export function AnnouncementForm({ announcement, onClose, onSuccess }: AnnouncementFormProps) {
   const [title, setTitle] = useState('');
@@ -29,7 +31,7 @@ export function AnnouncementForm({ announcement, onClose, onSuccess }: Announcem
   const [startAt, setStartAt] = useState('');
   const [endAt, setEndAt] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const { errors, showErrors, clearError, formRef } = useFormErrors(['title', 'content'] as const);
+  const { errors, showErrors, clearError, formRef } = useFormErrors(ANNOUNCEMENT_FIELDS);
 
   useEffect(() => {
     if (announcement) {
@@ -50,9 +52,16 @@ export function AnnouncementForm({ announcement, onClose, onSuccess }: Announcem
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const next: FormErrors<'title' | 'content'> = {};
-    if (!title.trim()) next.title = '请填写公告标题';
-    if (!content.trim()) next.content = '请填写公告内容';
+    const next = validateForm(
+      { title, content, sortOrder: String(sortOrder), endAt },
+      {
+        title: [validators.required('请填写公告标题'), validators.maxLength(200, '公告标题最多200个字符')],
+        content: [validators.required('请填写公告内容'), validators.maxLength(5000, '公告内容最多5000个字符')],
+        sortOrder: [validators.integerRange(0, 9999, '排序权重需为 0 到 9999 的整数')],
+      },
+    ) as FormErrors<(typeof ANNOUNCEMENT_FIELDS)[number]>;
+    const timeError = validateTimeOrder(startAt, endAt);
+    if (timeError) next.endAt = timeError;
     if (Object.keys(next).length > 0) {
       showErrors(next);
       return;
@@ -151,17 +160,23 @@ export function AnnouncementForm({ announcement, onClose, onSuccess }: Announcem
 
         <div>
           <AdminLabel htmlFor="announcement-sort">排序权重</AdminLabel>
-          <AdminInput
-            id="announcement-sort"
-            name="sortOrder"
-            type="number"
-            value={sortOrder}
-            onChange={(e) => setSortOrder(parseInt(e.target.value) || 0)}
-            placeholder="数字越大越靠前…"
-            min={0}
-            autoComplete="off"
-          />
-        </div>
+            <AdminInput
+              id="announcement-sort"
+              name="sortOrder"
+              type="number"
+              value={sortOrder}
+              onChange={(e) => {
+                setSortOrder(parseInt(e.target.value, 10) || 0);
+                clearError('sortOrder');
+              }}
+              placeholder="数字越大越靠前…"
+              min={0}
+              autoComplete="off"
+              invalid={!!errors.sortOrder}
+              aria-describedby={errors.sortOrder ? 'announcement-sort-error' : undefined}
+            />
+            <FieldError id="announcement-sort-error">{errors.sortOrder}</FieldError>
+          </div>
 
         <div className="grid grid-cols-2 gap-4">
           <div>
@@ -170,7 +185,17 @@ export function AnnouncementForm({ announcement, onClose, onSuccess }: Announcem
           </div>
           <div>
             <AdminLabel htmlFor="announcement-end">结束时间</AdminLabel>
-            <AdminDateTime id="announcement-end" aria-label="结束时间" value={endAt} onChange={setEndAt} />
+            <AdminDateTime
+              id="announcement-end"
+              aria-label="结束时间"
+              value={endAt}
+              onChange={(v) => {
+                setEndAt(v);
+                clearError('endAt');
+              }}
+              invalid={!!errors.endAt}
+            />
+            <FieldError id="announcement-end-error">{errors.endAt}</FieldError>
           </div>
         </div>
 

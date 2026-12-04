@@ -1,5 +1,6 @@
 /**
- * 后台表单控件：走社区 components/ui（HeroUI），叠青竹 tone / h-10，与列表搜索栏对齐。
+ * 后台表单控件：直接转发社区 components/ui（HeroUI），仅指定 tone="secondary"。
+ * 聚焦边框 / 环、校验失败反馈均由控件本身提供，bridge 层不叠任何 focus 边框或报错样式。
  */
 import type {
   InputHTMLAttributes,
@@ -14,11 +15,6 @@ import { adminUi } from '../../styles/adminUi';
 function joinClass(...parts: Array<string | false | undefined>) {
   return parts.filter(Boolean).join(' ');
 }
-
-/** 后台：青竹 focus-visible，覆盖社区默认蜜桃 focus */
-const adminFocus =
-  'h-10 text-sm hover:border-secondary/40 focus-visible:border-secondary-dark focus-visible:ring-secondary-dark/30 ' +
-  '[&:focus-visible]:border-secondary-dark [&:focus-visible]:ring-secondary-dark/30';
 
 export interface AdminLabelProps {
   htmlFor?: string;
@@ -49,8 +45,9 @@ export function AdminInput({ invalid = false, className = '', type = 'text', ...
   return (
     <Input
       type={type}
+      tone="secondary"
       invalid={invalid}
-      className={joinClass(adminFocus, invalid && adminUi.controlInvalid, className)}
+      className={className}
       {...rest}
     />
   );
@@ -62,7 +59,7 @@ export interface AdminSelectProps extends SelectHTMLAttributes<HTMLSelectElement
 
 export function AdminSelect({ invalid = false, className = '', children, ...rest }: AdminSelectProps) {
   return (
-    <Select invalid={invalid} tone="secondary" className={joinClass('w-full min-w-0', className)} {...rest}>
+    <Select invalid={invalid} tone="secondary" className={className} {...rest}>
       {children}
     </Select>
   );
@@ -122,12 +119,10 @@ export interface AdminTextareaProps extends TextareaHTMLAttributes<HTMLTextAreaE
 export function AdminTextarea({ invalid = false, className = '', ...rest }: AdminTextareaProps) {
   return (
     <Textarea
+      tone="secondary"
       invalid={invalid}
-      className={joinClass(
-        'min-h-[6rem] text-sm hover:border-secondary/40 focus-visible:border-secondary-dark focus-visible:ring-secondary-dark/30',
-        invalid && adminUi.controlInvalid,
-        className,
-      )}
+      // min-h 仅为布局尺寸（底层 controlExtra 带 h-10，会压住 rows）；非 focus / 报错样式
+      className={joinClass('min-h-[6rem]', className)}
       {...rest}
     />
   );

@@ -43,7 +43,7 @@ const REASON_LABELS: Record<string, string> = {
 
 const REPORT_QUERY = {
   page: { kind: 'number', default: 1 },
-  status: { kind: 'string', default: '0', values: ['all', '0', '1', '2'] as const },
+  status: { kind: 'string', default: 'all', values: ['all', '0', '1', '2'] as const },
   reason: { kind: 'string', default: 'all', values: ['all', 'spam', 'adult', 'attack', 'other'] as const },
   target: { kind: 'string', default: 'all', values: ['all', 'post', 'comment'] as const },
 } as const;
@@ -141,10 +141,10 @@ export function AdminReportPage() {
               value={statusFilter}
               onChange={(e) => setQuery({ status: e.target.value as StatusFilter })}
             >
+              <option value="all">全部</option>
               <option value="0">待处理</option>
               <option value="1">已处理</option>
               <option value="2">已忽略</option>
-              <option value="all">全部</option>
             </AdminSelect>
           </AdminFilterField>
           <AdminFilterField label="举报原因" htmlFor="report-reason">

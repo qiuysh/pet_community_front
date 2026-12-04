@@ -192,9 +192,45 @@ html {
 
 // 焦点环用 $primary-text：原 $primary-color 在 cream 底上仅 2.79:1，
 // 不达 WCAG 1.4.11 非文本对比 3:1。实底按钮的环另在 app.css 覆盖为白色内环。
+// 前台直接走 $primary-text；后台作用域见下方，控件只保留自身 tone 焦点环。
 :focus-visible {
-  outline: 2px solid $primary-text;
+  outline: 2px solid #{$primary-text};
   outline-offset: 2px;
+}
+
+// 后台作用域：HeroUI 内建控件焦点环（--focus）统一青竹。
+// Modal 会 portal 到 body，故 tone=secondary 的弹层在 Dialog 上挂 admin-scope（见 components/ui/modal.tsx）。
+.admin-scope {
+  --focus: #{$secondary-dark};
+}
+
+// Toast 是全局单例（挂在 app.tsx 的 ToastProvider，不在 AdminLayout 内），
+// 关闭/操作按钮的焦点环跟随 --focus：后台青竹、前台蜜桃。
+body:has(.admin-scope) [data-slot='toast-region'] {
+  --focus: #{$secondary-dark};
+}
+
+// 后台控件自身已带 tone 焦点环，全局 :focus-visible outline 在后台页面统一关闭：
+// 按页面作用域 body:has(.admin-scope) 判定，覆盖所有 portal 到 body 的弹层
+// （Modal / ConfirmDialog / Select / DatePicker / Toast），不再依赖弹层自身挂 admin-scope；
+// 不再需要额外的自定义 outline 变量，也不再给控件叠 outline-none 补丁（前台保持原样）。
+body:has(.admin-scope) :focus-visible {
+  outline: none;
+}
+
+// 后台 primary 实底按钮（HeroUI .button--primary 吃 --accent）改青竹。
+// 含 ConfirmDialog 的确认按钮与 portal 弹层内按钮——弹层挂了 admin-scope，
+// 但其按钮仍在 body 内，同样命中 body:has(.admin-scope)。前台无该类，保持蜜桃。
+body:has(.admin-scope) {
+  --accent: #{$secondary-dark};
+  --accent-hover: #{$secondary-dark};
+  // 蜜桃投影来自 Tailwind 硬编码 .shadow-brand 与 app.css var(--shadow-brand)，两路都清掉
+  --shadow-brand: none;
+  --shadow-brand-hover: none;
+
+  .button--primary {
+    box-shadow: none !important;
+  }
 }
 
 // Skip link 跳到主要内容

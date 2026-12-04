@@ -134,6 +134,10 @@ export function AdminUserFormPage() {
       email: [validators.maxLength(100, '邮箱最多100个字符')],
       role: [validators.required('请选择角色')],
     };
+    // 邮箱选填：仅在填写时校验格式，复用统一规则
+    if (email) {
+      validationRules.email.push(validators.email('邮箱格式不正确'));
+    }
 
     if (!isEdit) {
       formData.password = password;

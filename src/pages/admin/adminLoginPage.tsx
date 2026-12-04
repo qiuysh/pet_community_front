@@ -114,7 +114,7 @@ export function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-cream flex items-center justify-center p-4 relative overflow-hidden pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]">
+    <div className="admin-scope min-h-screen bg-cream flex items-center justify-center p-4 relative overflow-hidden pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]">
       <a href="#admin-auth-main" className="skip-link">
         跳到主要内容
       </a>

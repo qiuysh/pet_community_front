@@ -7,11 +7,13 @@ import { AddSensitiveWordRequest, UpdateSensitiveWordRequest } from '../../types
 import { AlertTriangle, Pencil, Plus, Search } from 'lucide-react';
 import { ICON_SIZE, iconStroke } from '../../styles/iconSize';
 import { adminActionClass, adminUi } from '../../styles/adminUi';
-import { Modal } from '../../components/ui';
+import { FieldError, Modal } from '../../components/ui';
 import { AdminButton } from '../../components/admin/adminButton';
 import { AdminChip, type AdminChipTone } from '../../components/admin/adminChip';
 import { AdminTable, AdminTableSkeleton } from '../../components/admin/adminTable';
 import { AdminFilterBar, AdminFilterField, AdminPageHeader } from '../../components/admin/adminFilterToolbar';
+import { useFormErrors, type FormErrors } from '../../hooks/useFormErrors';
+import { validators, validateForm } from '../../utils/validators';
 
 const SENSITIVE_QUERY = {
   page: { kind: 'number', default: 1 },
@@ -19,6 +21,17 @@ const SENSITIVE_QUERY = {
 } as const;
 
 const PAGE_SIZE = 20;
+
+const WORD_FIELDS = ['word', 'replaceWith', 'category'] as const;
+const ADD_FORM_ID = 'add-sensitive-word-form';
+const EDIT_FORM_ID = 'edit-sensitive-word-form';
+
+/** 敏感词表单规则：新增与编辑共用，避免两处漂移 */
+const wordRules = () => ({
+  word: [validators.required('请输入敏感词'), validators.maxLength(100, '敏感词最多100个字符')],
+  replaceWith: [validators.maxLength(100, '替换内容最多100个字符')],
+  category: [validators.maxLength(50, '分类最多50个字符')],
+});
 
 export function AdminSensitiveWordsPage() {
   const [query, setQuery] = useSyncedSearchParams(SENSITIVE_QUERY, { resetPageOn: ['keyword'] });
@@ -40,6 +53,8 @@ export function AdminSensitiveWordsPage() {
   });
   const [confirmDelete, setConfirmDelete] = useState<number | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const addFormErrors = useFormErrors(WORD_FIELDS);
+  const editFormErrors = useFormErrors(WORD_FIELDS);
 
   const {
     sensitiveWords,
@@ -67,22 +82,26 @@ export function AdminSensitiveWordsPage() {
   };
 
   const handleAdd = async () => {
-    if (!addForm.word.trim()) {
-      setError('请输入敏感词');
+    const formErrors = validateForm(addForm, wordRules()) as FormErrors<(typeof WORD_FIELDS)[number]>;
+    if (Object.keys(formErrors).length > 0) {
+      addFormErrors.showErrors(formErrors);
       return;
     }
     const success = await handleAddSensitiveWord(addForm);
     if (success) {
       setShowAddModal(false);
       setAddForm({ word: '', replaceWith: '', category: '' });
+      addFormErrors.resetErrors();
       setError('敏感词添加成功');
       setTimeout(() => setError(null), 3000);
     }
   };
 
   const handleEdit = async () => {
-    if (!editingWord || !editForm.word.trim()) {
-      setError('请输入敏感词');
+    if (!editingWord) return;
+    const formErrors = validateForm(editForm, wordRules()) as FormErrors<(typeof WORD_FIELDS)[number]>;
+    if (Object.keys(formErrors).length > 0) {
+      editFormErrors.showErrors(formErrors);
       return;
     }
     const success = await handleUpdateSensitiveWord(editingWord.id, editForm);
@@ -90,6 +109,7 @@ export function AdminSensitiveWordsPage() {
       setShowEditModal(false);
       setEditingWord(null);
       setEditForm({ word: '', replaceWith: '', category: '' });
+      editFormErrors.resetErrors();
       setError('敏感词更新成功');
       setTimeout(() => setError(null), 3000);
     }
@@ -290,7 +310,7 @@ export function AdminSensitiveWordsPage() {
           </div>
           <p className="text-sm text-brown-muted">新增一条敏感词过滤规则</p>
         </div>
-        <div className="space-y-4">
+        <form id={ADD_FORM_ID} ref={addFormErrors.formRef} noValidate className="space-y-4">
           <div>
             <AdminLabel htmlFor="add-sensitive-word" required>
               敏感词
@@ -299,11 +319,17 @@ export function AdminSensitiveWordsPage() {
               id="add-sensitive-word"
               name="word"
               value={addForm.word}
-              onChange={(e) => setAddForm({ ...addForm, word: e.target.value })}
+              onChange={(e) => {
+                setAddForm({ ...addForm, word: e.target.value });
+                addFormErrors.clearError('word');
+              }}
               placeholder="请输入敏感词…"
               autoComplete="off"
               spellCheck={false}
+              invalid={!!addFormErrors.errors.word}
+              aria-describedby={addFormErrors.errors.word ? 'add-word-error' : undefined}
             />
+            <FieldError id="add-word-error">{addFormErrors.errors.word}</FieldError>
           </div>
           <div>
             <AdminLabel htmlFor="add-sensitive-replace">替换为</AdminLabel>
@@ -311,11 +337,17 @@ export function AdminSensitiveWordsPage() {
               id="add-sensitive-replace"
               name="replaceWith"
               value={addForm.replaceWith}
-              onChange={(e) => setAddForm({ ...addForm, replaceWith: e.target.value })}
+              onChange={(e) => {
+                setAddForm({ ...addForm, replaceWith: e.target.value });
+                addFormErrors.clearError('replaceWith');
+              }}
               placeholder="替换后的内容（默认*）…"
               autoComplete="off"
               spellCheck={false}
+              invalid={!!addFormErrors.errors.replaceWith}
+              aria-describedby={addFormErrors.errors.replaceWith ? 'add-replace-error' : undefined}
             />
+            <FieldError id="add-replace-error">{addFormErrors.errors.replaceWith}</FieldError>
           </div>
           <div>
             <AdminLabel htmlFor="add-sensitive-category">分类</AdminLabel>
@@ -323,12 +355,18 @@ export function AdminSensitiveWordsPage() {
               id="add-sensitive-category"
               name="category"
               value={addForm.category}
-              onChange={(e) => setAddForm({ ...addForm, category: e.target.value })}
+              onChange={(e) => {
+                setAddForm({ ...addForm, category: e.target.value });
+                addFormErrors.clearError('category');
+              }}
               placeholder="敏感词分类…"
               autoComplete="off"
+              invalid={!!addFormErrors.errors.category}
+              aria-describedby={addFormErrors.errors.category ? 'add-category-error' : undefined}
             />
+            <FieldError id="add-category-error">{addFormErrors.errors.category}</FieldError>
           </div>
-        </div>
+        </form>
       </Modal>
 
       <Modal
@@ -370,7 +408,7 @@ export function AdminSensitiveWordsPage() {
           </div>
           <p className="text-sm text-brown-muted">修改敏感词过滤规则</p>
         </div>
-        <div className="space-y-4">
+        <form id={EDIT_FORM_ID} ref={editFormErrors.formRef} noValidate className="space-y-4">
           <div>
             <AdminLabel htmlFor="edit-sensitive-word" required>
               敏感词
@@ -379,11 +417,17 @@ export function AdminSensitiveWordsPage() {
               id="edit-sensitive-word"
               name="word"
               value={editForm.word}
-              onChange={(e) => setEditForm({ ...editForm, word: e.target.value })}
+              onChange={(e) => {
+                setEditForm({ ...editForm, word: e.target.value });
+                editFormErrors.clearError('word');
+              }}
               placeholder="请输入敏感词…"
               autoComplete="off"
               spellCheck={false}
+              invalid={!!editFormErrors.errors.word}
+              aria-describedby={editFormErrors.errors.word ? 'edit-word-error' : undefined}
             />
+            <FieldError id="edit-word-error">{editFormErrors.errors.word}</FieldError>
           </div>
           <div>
             <AdminLabel htmlFor="edit-sensitive-replace">替换为</AdminLabel>
@@ -391,11 +435,17 @@ export function AdminSensitiveWordsPage() {
               id="edit-sensitive-replace"
               name="replaceWith"
               value={editForm.replaceWith}
-              onChange={(e) => setEditForm({ ...editForm, replaceWith: e.target.value })}
+              onChange={(e) => {
+                setEditForm({ ...editForm, replaceWith: e.target.value });
+                editFormErrors.clearError('replaceWith');
+              }}
               placeholder="替换后的内容（默认*）…"
               autoComplete="off"
               spellCheck={false}
+              invalid={!!editFormErrors.errors.replaceWith}
+              aria-describedby={editFormErrors.errors.replaceWith ? 'edit-replace-error' : undefined}
             />
+            <FieldError id="edit-replace-error">{editFormErrors.errors.replaceWith}</FieldError>
           </div>
           <div>
             <AdminLabel htmlFor="edit-sensitive-category">分类</AdminLabel>
@@ -403,12 +453,18 @@ export function AdminSensitiveWordsPage() {
               id="edit-sensitive-category"
               name="category"
               value={editForm.category}
-              onChange={(e) => setEditForm({ ...editForm, category: e.target.value })}
+              onChange={(e) => {
+                setEditForm({ ...editForm, category: e.target.value });
+                editFormErrors.clearError('category');
+              }}
               placeholder="敏感词分类…"
               autoComplete="off"
+              invalid={!!editFormErrors.errors.category}
+              aria-describedby={editFormErrors.errors.category ? 'edit-category-error' : undefined}
             />
+            <FieldError id="edit-category-error">{editFormErrors.errors.category}</FieldError>
           </div>
-        </div>
+        </form>
       </Modal>
 
       <Modal

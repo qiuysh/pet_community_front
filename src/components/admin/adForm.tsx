@@ -5,6 +5,7 @@ import { showErrorToast, showSuccessToast } from '../../utils/toastManager';
 import { createAd, updateAd, getAdPositionList } from '../../api/admin';
 import { useAsync, useAsyncEffect } from '../../hooks/useAsync';
 import { useFormErrors, type FormErrors } from '../../hooks/useFormErrors';
+import { validators, validateForm, type ValidationRule } from '../../utils/validators';
 import { FieldError } from '../ui';
 import { AdminButton } from './adminButton';
 import { AdminDateTime, AdminHint, AdminInput, AdminLabel, AdminSelect } from './adminField';
@@ -16,7 +17,7 @@ interface AdFormProps {
   onCancel?: () => void;
 }
 
-type AdFormField = 'title' | 'imageUrl' | 'positionId' | 'startTime' | 'endTime';
+type AdFormField = 'title' | 'imageUrl' | 'linkUrl' | 'positionId' | 'startTime' | 'endTime';
 
 export function AdForm({ ad, onSubmit, onCancel }: AdFormProps) {
   const [title, setTitle] = useState('');
@@ -30,6 +31,7 @@ export function AdForm({ ad, onSubmit, onCancel }: AdFormProps) {
   const { errors, showErrors, clearError, formRef } = useFormErrors([
     'title',
     'imageUrl',
+    'linkUrl',
     'positionId',
     'startTime',
     'endTime',
@@ -59,13 +61,21 @@ export function AdForm({ ad, onSubmit, onCancel }: AdFormProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    const next: FormErrors<AdFormField> = {};
-    if (!title.trim()) next.title = '请输入广告标题';
-    if (!imageUrl.trim()) next.imageUrl = '请输入广告图片URL';
-    if (!positionId) next.positionId = '请选择广告位';
-    if (!startTime) next.startTime = '请选择开始时间';
-    if (!endTime) next.endTime = '请选择结束时间';
-    else if (startTime && endTime <= startTime) next.endTime = '结束时间不能早于开始时间';
+    const rules: Record<string, ValidationRule[]> = {
+      title: [validators.required('请输入广告标题'), validators.maxLength(50, '广告标题最多50个字符')],
+      imageUrl: [validators.required('请输入广告图片URL'), validators.url('广告图片URL格式不正确')],
+      linkUrl: [validators.url('跳转链接URL格式不正确')],
+      positionId: [{ validator: (v: number) => v > 0, message: '请选择广告位' }],
+      startTime: [validators.required('请选择开始时间')],
+      endTime: [validators.required('请选择结束时间')],
+    };
+    const next = validateForm(
+      { title, imageUrl, linkUrl, positionId, startTime, endTime },
+      rules,
+    ) as FormErrors<AdFormField>;
+    if (startTime && endTime && endTime <= startTime) {
+      next.endTime = '结束时间不能早于开始时间';
+    }
 
     if (Object.keys(next).length > 0) {
       showErrors(next);
@@ -207,11 +217,17 @@ export function AdForm({ ad, onSubmit, onCancel }: AdFormProps) {
             name="linkUrl"
             type="url"
             value={linkUrl}
-            onChange={(e) => setLinkUrl(e.target.value)}
+            onChange={(e) => {
+              setLinkUrl(e.target.value);
+              clearError('linkUrl');
+            }}
             placeholder="请输入跳转链接URL（可选）…"
             autoComplete="off"
             spellCheck={false}
+            invalid={!!errors.linkUrl}
+            aria-describedby={errors.linkUrl ? 'ad-link-url-error' : undefined}
           />
+          <FieldError id="ad-link-url-error">{errors.linkUrl}</FieldError>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">

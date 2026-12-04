@@ -21,6 +21,12 @@ const toneVars: Record<SwitchTone, string> = {
     '[--switch-control-bg-checked:var(--color-secondary)] [--switch-control-bg-checked-hover:var(--color-secondary-dark)]',
 };
 
+/** 聚焦环跟随 tone：社区蜜桃 / 后台青竹；outline-none 抵消全局 :focus-visible outline */
+const toneFocusRing: Record<SwitchTone, string> = {
+  primary: 'focus-visible:ring-primary/40',
+  secondary: 'focus-visible:ring-secondary-dark/30',
+};
+
 /** 社区 Switch：业务层勿直接 import @heroui/react */
 export function Switch({
   checked,
@@ -45,7 +51,13 @@ export function Switch({
       className={['inline-flex items-center', toneVars[tone], className].filter(Boolean).join(' ')}
     >
       {/* Content = 可点击的 SwitchButton；缺省则无法切换 */}
-      <HeroSwitch.Content className="inline-flex cursor-pointer items-center outline-none rounded-full focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1">
+      <HeroSwitch.Content
+        className={[
+          'inline-flex cursor-pointer items-center rounded-full focus-visible:outline-none',
+          'focus-visible:ring-2 focus-visible:ring-offset-1',
+          toneFocusRing[tone],
+        ].join(' ')}
+      >
         <HeroSwitch.Control>
           <HeroSwitch.Thumb />
         </HeroSwitch.Control>

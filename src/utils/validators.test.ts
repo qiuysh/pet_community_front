@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { validators, validate, validateForm, isValidForm, validateTimeRange } from './validators';
+import { validators, validate, validateForm, isValidForm, validateTimeRange, validateTimeOrder, validateActivityForm } from './validators';
 
 describe('validators', () => {
   describe('required', () => {
@@ -247,6 +247,97 @@ describe('validators', () => {
 
     it('合法时间范围应返回 null', () => {
       expect(validateTimeRange('2026-07-23 10:00', '2026-07-25 10:00')).toBeNull();
+    });
+  });
+
+  describe('url', () => {
+    it('合法 http/https URL 应通过', () => {
+      const rule = validators.url();
+      expect(rule.validator('https://example.com/a.png')).toBe(true);
+      expect(rule.validator('http://localhost:8083/x')).toBe(true);
+    });
+
+    it('空值放行，非法协议与格式应失败', () => {
+      const rule = validators.url();
+      expect(rule.validator('')).toBe(true);
+      expect(rule.validator('ftp://example.com/a')).toBe(false);
+      expect(rule.validator('not-a-url')).toBe(false);
+    });
+  });
+
+  describe('integerRange', () => {
+    it('端点与区间内整数应通过', () => {
+      const rule = validators.integerRange(1, 50);
+      expect(rule.validator('1')).toBe(true);
+      expect(rule.validator('50')).toBe(true);
+      expect(rule.validator(25)).toBe(true);
+    });
+
+    it('空值放行，越界与小数应失败', () => {
+      const rule = validators.integerRange(1, 50);
+      expect(rule.validator('')).toBe(true);
+      expect(rule.validator('0')).toBe(false);
+      expect(rule.validator('51')).toBe(false);
+      expect(rule.validator('1.5')).toBe(false);
+    });
+  });
+
+  describe('futureDateTime', () => {
+    it('空值放行，过去时间应失败', () => {
+      const rule = validators.futureDateTime();
+      expect(rule.validator('')).toBe(true);
+      expect(rule.validator('2020-01-01T00:00')).toBe(false);
+    });
+
+    it('未来时间应通过', () => {
+      const rule = validators.futureDateTime();
+      expect(rule.validator('2999-01-01T00:00')).toBe(true);
+    });
+  });
+
+  describe('validateTimeOrder', () => {
+    it('结束早于开始应报错，合法顺序返回 null', () => {
+      expect(validateTimeOrder('2026-07-23 10:00', '2026-07-22 10:00')).toBe('结束时间必须晚于开始时间');
+      expect(validateTimeOrder('2026-07-23 10:00', '2026-08-25 10:00')).toBeNull();
+    });
+
+    it('超长区间放行（与 validateTimeRange 区分）', () => {
+      expect(validateTimeOrder('2026-07-01 10:00', '2026-08-05 10:00')).toBeNull();
+    });
+
+    it('任一为空时放行（必填另行校验）', () => {
+      expect(validateTimeOrder('', '2026-08-05 10:00')).toBeNull();
+    });
+  });
+
+  describe('validateActivityForm', () => {
+    const limits = { titleMax: 50, descriptionMax: 500 };
+    const valid = {
+      title: '萌宠大会', description: '来玩', startTime: '2026-07-23 10:00',
+      endTime: '2026-07-25 10:00', maxParticipants: '0', maxSubmissions: '5', votesPerDay: '10',
+    };
+
+    it('合法表单无错误', () => {
+      expect(validateActivityForm(valid, limits)).toEqual({});
+    });
+
+    it('必填为空时返回各字段错误，时间不叠加格式错误', () => {
+      const errors = validateActivityForm({ ...valid, title: '', description: '', startTime: '', endTime: '' }, limits);
+      expect(errors.title).toBe('请填写活动标题');
+      expect(errors.description).toBe('请填写活动描述');
+      expect(errors.startTime).toBe('请选择活动开始时间');
+      expect(errors.endTime).toBe('请选择活动结束时间');
+    });
+
+    it('结束早于开始时报错', () => {
+      const errors = validateActivityForm({ ...valid, endTime: '2026-07-22 10:00' }, limits);
+      expect(errors.endTime).toBe('结束时间必须晚于开始时间');
+    });
+
+    it('数字越界时报错', () => {
+      const errors = validateActivityForm({ ...valid, votesPerDay: '51', maxSubmissions: '0' }, limits);
+      expect(errors.votesPerDay).toContain('1 到 50');
+      expect(errors.maxSubmissions).toContain('1 到 10');
     });
   });
 });

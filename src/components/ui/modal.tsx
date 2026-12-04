@@ -69,6 +69,9 @@ export function Modal({
           <HeroModal.Dialog
             className={[
               'rounded-md shadow-medium bg-white overscroll-contain',
+              // 弹层 portal 到 body，跳出外层 .admin-scope；后台弹层自带作用域，
+              // 让内部控件（含 HeroUI 内建焦点环与全局 outline）统一青竹，前台不变。
+              tone === 'secondary' ? 'admin-scope' : '',
               className,
             ].join(' ')}
           >
