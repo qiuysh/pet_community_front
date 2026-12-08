@@ -405,6 +405,93 @@ test.describe('Phase2 - 定时发布', () => {
         await expect(picker.locator('.schedule-summary')).toContainText(/将于|请选择发布时间/);
         await expect(picker.locator('.schedule-hint')).toContainText(/最多延迟/);
     });
+
+    test('V-D7-04 - 编辑定时帖切“立即”后应直接发布', async ({ page }) => {
+        await loginAsUser(page);
+        const content = `e2e定时改立即_${Date.now()}`;
+        // 24 小时后发布，避免测试执行期间被定时调度自然发布
+        const publishAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+
+        const createRes = await apiWrite(page, 'post', '/api/v1/posts', {
+            data: { content, publishAt },
+        });
+        expect(createRes.ok(), `创建定时动态失败: ${createRes.status()}`).toBeTruthy();
+        const createBody = (await createRes.json()) as {
+            code?: number;
+            message?: string;
+            data?: { id?: number; status?: number; publishAt?: string };
+        };
+        expect(createBody.code, `创建定时动态业务失败: ${createBody.message}`).toBe(0);
+        const postId = Number(createBody.data?.id ?? 0);
+        expect(postId, '创建定时动态响应缺少 id').toBeGreaterThan(0);
+        expect(createBody.data?.status, '新建帖应为定时状态').toBe(2);
+        expect(createBody.data?.publishAt, '新建帖应带回定时时间').toBeTruthy();
+
+        await page.goto(`/posts/${postId}/edit`);
+        await expect(page.locator('.content-input').first()).toHaveValue(content, {
+            timeout: 10_000,
+        });
+
+        const nowChip = page.getByRole('button', { name: '立即', exact: true }).first();
+        const scheduledChip = page.getByRole('button', { name: '定时', exact: true }).first();
+        await expect(scheduledChip).toHaveAttribute('aria-pressed', 'true', { timeout: 10_000 });
+        await expect(nowChip).toHaveAttribute('aria-pressed', 'false');
+        await nowChip.click();
+        await expect(nowChip).toHaveAttribute('aria-pressed', 'true');
+        await expect(page.locator('.schedule-picker')).toHaveCount(0);
+
+        // 发布后会 navigate(-1)，先取 token；轮询用 request 上下文，避开页面上下文销毁。
+        const token = await page.evaluate(
+            () =>
+                localStorage.getItem('user_token') ||
+                sessionStorage.getItem('user_token') ||
+                '',
+        );
+        const authHeaders: Record<string, string> = token
+            ? { Authorization: `Bearer ${token}` }
+            : {};
+
+        const putRespPromise = page.waitForResponse(
+            (r) =>
+                r.request().method() === 'PUT' &&
+                new RegExp(`/api/v1/posts/${postId}$`).test(r.url()),
+            { timeout: 15_000 },
+        );
+        await page.locator('.publish-btn').first().click();
+        const putResp = await putRespPromise;
+        expect(putResp.ok(), `切“立即”后发布失败: ${putResp.status()}`).toBeTruthy();
+
+        // 编辑页发布后会 navigate(-1)，在途响应体可能随文档卸载丢失；统一用 GET 复核落库状态。
+        // 自动审核关闭时「立即发布」会进待审（status=0），所以只断言不再是定时态。
+        await expect
+            .poll(
+                async () => {
+                    const res = await page.request.get(`/api/v1/posts/${postId}`, {
+                        headers: authHeaders,
+                    });
+                    const body = (await res.json().catch(() => ({}))) as {
+                        data?: { status?: number; publishAt?: string };
+                    };
+                    return Number(body.data?.status ?? 0);
+                },
+                { timeout: 10_000 },
+            )
+            .not.toBe(2);
+        await expect
+            .poll(
+                async () => {
+                    const res = await page.request.get(`/api/v1/posts/${postId}`, {
+                        headers: authHeaders,
+                    });
+                    const body = (await res.json().catch(() => ({}))) as {
+                        data?: { publishAt?: string };
+                    };
+                    return String(body.data?.publishAt ?? '');
+                },
+                { timeout: 10_000 },
+            )
+            .toBe('');
+    });
 });
 
 test.describe('Phase2 - 视频封面', () => {
