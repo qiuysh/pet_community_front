@@ -1,13 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../api/site', () => ({
-  getPublicSiteConfig: vi.fn(),
+const { mockGetPublicSiteConfig } = vi.hoisted(() => ({
+  mockGetPublicSiteConfig: vi.fn(),
 }));
 
-import { getPublicSiteConfig } from '../api/site';
+vi.mock('../api/site', () => ({
+  getPublicSiteConfig: mockGetPublicSiteConfig,
+}));
+
+import { DEFAULT_MAP_ATTRIBUTION, DEFAULT_MAP_TILE_URL } from '../utils/postLocation';
 import { applySiteConfig, useSiteConfigStore } from './siteConfigStore';
 
-const mockedFetch = vi.mocked(getPublicSiteConfig);
+const mockedFetch = mockGetPublicSiteConfig;
 
 const resetStore = () => {
   useSiteConfigStore.setState({
@@ -79,5 +83,19 @@ describe('siteConfigStore', () => {
     expect(state.siteName).toBe('新站点名');
     expect(state.loaded).toBe(true);
     expect(JSON.parse(localStorage.getItem('site_config_cache') ?? '{}').siteDescription).toBe('新描述');
+  });
+
+  it('旧配置缺少地图字段时回退 OSM 默认', () => {
+    applySiteConfig({
+      siteName: '老站点',
+      siteLogo: '',
+      siteDescription: '',
+      siteICP: '',
+    });
+
+    const state = useSiteConfigStore.getState();
+    expect(state.siteName).toBe('老站点');
+    expect(state.mapTileUrl).toBe(DEFAULT_MAP_TILE_URL);
+    expect(state.mapAttribution).toBe(DEFAULT_MAP_ATTRIBUTION);
   });
 });

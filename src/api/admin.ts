@@ -180,11 +180,13 @@ export const getActivityLogs = async (params: {
 
 export const getPendingReviews = async (params: {
     type?: 'post' | 'comment' | 'topic';
+    categoryId?: number;
     page?: number;
     pageSize?: number;
 }): Promise<ReviewListResponse> => {
     const query = new URLSearchParams();
     if (params.type) query.set('type', params.type);
+    if (params.categoryId) query.set('categoryId', params.categoryId.toString());
     if (params.page) query.set('page', params.page.toString());
     if (params.pageSize) query.set('page_size', params.pageSize.toString());
     return await get<ReviewListResponse>(`/api/v1/admin/reviews/pending?${query.toString()}`);

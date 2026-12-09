@@ -20,6 +20,28 @@ export interface PostPoiResult {
 
 const NOMINATIM = 'https://nominatim.openstreetmap.org';
 
+/** 默认地图瓦片（OSM 公开瓦片，免 Key）；服务端未配置时前台回退到此值 */
+export const DEFAULT_MAP_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+/** 默认瓦片署名 */
+export const DEFAULT_MAP_ATTRIBUTION = '© OpenStreetMap contributors';
+
+/** 兜底校验公开瓦片地址：占位符 / 协议 / 疑似 Key 参数不合法时回退默认 */
+export function normalizeMapTileURL(raw?: string): string {
+  if (!raw || !raw.trim()) return DEFAULT_MAP_TILE_URL;
+  if (!raw.includes('{z}') || !raw.includes('{x}') || !raw.includes('{y}')) return DEFAULT_MAP_TILE_URL;
+  try {
+    const url = new URL(raw);
+    const isLocal = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+    if (url.protocol !== 'https:' && !(url.protocol === 'http:' && isLocal)) return DEFAULT_MAP_TILE_URL;
+    for (const key of url.searchParams.keys()) {
+      if (/key|token|secret|access_key/i.test(key)) return DEFAULT_MAP_TILE_URL;
+    }
+    return raw;
+  } catch {
+    return DEFAULT_MAP_TILE_URL;
+  }
+}
+
 function assertSecureContextForGeo(): void {
   if (typeof window === 'undefined') return;
   if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {

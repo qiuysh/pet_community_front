@@ -1,6 +1,11 @@
 import { create } from 'zustand';
 import { getPublicSiteConfig } from '../api/site';
 import { SiteConfig } from '../types/site';
+import {
+  DEFAULT_MAP_ATTRIBUTION,
+  DEFAULT_MAP_TILE_URL,
+  normalizeMapTileURL,
+} from '../utils/postLocation';
 
 /** 首屏缓存 key：命中后先渲染，再静默校正，避免站点名闪现默认值 */
 const CACHE_KEY = 'site_config_cache';
@@ -10,7 +15,21 @@ const EMPTY_CONFIG: SiteConfig = {
   siteLogo: '',
   siteDescription: '',
   siteICP: '',
+  mapTileUrl: DEFAULT_MAP_TILE_URL,
+  mapAttribution: DEFAULT_MAP_ATTRIBUTION,
 };
+
+/** 统一归一化公开配置：旧缓存缺新字段时回退地图默认值，不清空站点名等既有值 */
+function normalizeSiteConfig(raw: SiteConfig): SiteConfig {
+  return {
+    siteName: typeof raw.siteName === 'string' ? raw.siteName : '',
+    siteLogo: typeof raw.siteLogo === 'string' ? raw.siteLogo : '',
+    siteDescription: typeof raw.siteDescription === 'string' ? raw.siteDescription : '',
+    siteICP: typeof raw.siteICP === 'string' ? raw.siteICP : '',
+    mapTileUrl: normalizeMapTileURL(raw.mapTileUrl),
+    mapAttribution: raw.mapAttribution?.trim() || DEFAULT_MAP_ATTRIBUTION,
+  };
+}
 
 /** 读取本地缓存（结构不符或解析失败时回退空配置） */
 const readCachedConfig = (): SiteConfig => {
@@ -19,13 +38,8 @@ const readCachedConfig = (): SiteConfig => {
     if (!raw) {
       return EMPTY_CONFIG;
     }
-    const parsed = JSON.parse(raw) as Partial<SiteConfig>;
-    return {
-      siteName: typeof parsed.siteName === 'string' ? parsed.siteName : '',
-      siteLogo: typeof parsed.siteLogo === 'string' ? parsed.siteLogo : '',
-      siteDescription: typeof parsed.siteDescription === 'string' ? parsed.siteDescription : '',
-      siteICP: typeof parsed.siteICP === 'string' ? parsed.siteICP : '',
-    };
+    const parsed = JSON.parse(raw) as SiteConfig;
+    return normalizeSiteConfig(parsed);
   } catch {
     return EMPTY_CONFIG;
   }
@@ -59,8 +73,9 @@ export const useSiteConfigStore = create<SiteConfigStore>((set) => ({
     inFlight = (async () => {
       try {
         const config = await getPublicSiteConfig();
-        set({ ...config, loaded: true });
-        writeCachedConfig(config);
+        const next = normalizeSiteConfig(config);
+        set({ ...next, loaded: true });
+        writeCachedConfig(next);
       } catch {
         // 站点配置缺失不应阻断页面渲染，保留缓存值与组件内默认值
       } finally {
@@ -73,6 +88,7 @@ export const useSiteConfigStore = create<SiteConfigStore>((set) => ({
 
 /** 保存成功后主动校正全局状态（后台改完站点名，前台立即生效） */
 export const applySiteConfig = (config: SiteConfig): void => {
-  useSiteConfigStore.setState({ ...config, loaded: true });
-  writeCachedConfig(config);
+  const next = normalizeSiteConfig(config);
+  useSiteConfigStore.setState({ ...next, loaded: true });
+  writeCachedConfig(next);
 };

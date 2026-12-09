@@ -11,6 +11,7 @@ import { Pagination } from '../../components/admin/pagination';
 import { useAsyncEffect } from '../../hooks/useAsync';
 import { useAdminTabQuery } from '../../hooks/useAdminTabQuery';
 import { useSyncedSearchParams } from '../../hooks/useSyncedSearchParams';
+import { useTopicCategories } from '../../hooks/useTopicCategories';
 import { ClipboardList } from 'lucide-react';
 import { ICON_SIZE } from '../../styles/iconSize';
 import { adminUi } from '../../styles/adminUi';
@@ -34,6 +35,7 @@ const REVIEW_FILTER_QUERY = {
     default: 'all',
     values: ['all', 'post', 'comment', 'topic'] as const,
   },
+  categoryId: { kind: 'number', default: 0 },
 } as const;
 
 const PAGE_SIZE = 20;
@@ -46,10 +48,12 @@ interface ListResult<T> {
 export function AdminReviewPage() {
   const [activeTab, setActiveTab] = useAdminTabQuery<TabType>('pending', REVIEW_TABS);
   const [query, setQuery] = useSyncedSearchParams(REVIEW_FILTER_QUERY, {
-    resetPageOn: ['type'],
+    resetPageOn: ['type', 'categoryId'],
   });
   const filterType = query.type as FilterType;
+  const categoryFilter = query.categoryId;
   const currentPage = query.page;
+  const { categories } = useTopicCategories();
   const [selectedItems, setSelectedItems] = useState<ReviewContent[]>([]);
   const [previewContent, setPreviewContent] = useState<ReviewContent | null>(null);
   const [showBatchModal, setShowBatchModal] = useState(false);
@@ -57,7 +61,7 @@ export function AdminReviewPage() {
   // tab/filter 切换时清空选中
   useEffect(() => {
     setSelectedItems([]);
-  }, [activeTab, filterType]);
+  }, [activeTab, filterType, categoryFilter]);
 
   // 待审核列表 - 仅在 pending tab 时实际请求
   const pendingHook = useAsyncEffect<ListResult<ReviewContent>>(
@@ -65,12 +69,13 @@ export function AdminReviewPage() {
       if (activeTab !== 'pending') return { list: [], total: 0 };
       const res = await getPendingReviews({
         type: filterType === 'all' ? undefined : filterType,
+        categoryId: filterType === 'topic' && categoryFilter ? categoryFilter : undefined,
         page: currentPage,
         pageSize: PAGE_SIZE,
       });
       return { list: res.list || [], total: res.total || 0 };
     },
-    [activeTab, currentPage, filterType],
+    [activeTab, currentPage, filterType, categoryFilter],
     {
       initialData: { list: [], total: 0 },
       onError: (err) => showErrorToast((err as Error).message || '获取待审核列表失败'),
@@ -105,7 +110,7 @@ export function AdminReviewPage() {
   };
 
   const handleFilterChange = (type: FilterType) => {
-    setQuery({ type, page: 1 });
+    setQuery({ type, categoryId: type === 'topic' ? categoryFilter : 0, page: 1 });
   };
 
   const handleSelectAll = () => {
@@ -199,6 +204,24 @@ export function AdminReviewPage() {
               <option value="topic">话题</option>
             </AdminSelect>
           </AdminFilterField>
+
+          {activeTab === 'pending' && filterType === 'topic' && (
+            <AdminFilterField label="话题分类" htmlFor="review-topic-category">
+              <AdminSelect
+                id="review-topic-category"
+                name="categoryId"
+                value={String(categoryFilter)}
+                onChange={(e) => setQuery({ categoryId: Number(e.target.value), page: 1 })}
+              >
+                <option value="0">全部分类</option>
+                {categories.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name}
+                  </option>
+                ))}
+              </AdminSelect>
+            </AdminFilterField>
+          )}
         </AdminFilterBar>
 
         {activeTab === 'pending' && selectedItems.length > 0 && (
@@ -213,7 +236,7 @@ export function AdminReviewPage() {
 
       <div>
         {loading ? (
-          <AdminTableSkeleton columns={activeTab === 'pending' ? 7 : 8} />
+          <AdminTableSkeleton columns={8} />
         ) : (activeTab === 'pending' ? pendingList : historyList).length === 0 ? (
           <AdminTable.Status>
             <div className="mb-2 flex justify-center text-brown-light">
@@ -233,6 +256,7 @@ export function AdminReviewPage() {
               </AdminTable.Column>
               <AdminTable.Column isRowHeader>ID</AdminTable.Column>
               <AdminTable.Column>类型</AdminTable.Column>
+              <AdminTable.Column>分类</AdminTable.Column>
               <AdminTable.Column>内容</AdminTable.Column>
               <AdminTable.Column>发布者</AdminTable.Column>
               <AdminTable.Column>时间</AdminTable.Column>
@@ -254,6 +278,11 @@ export function AdminReviewPage() {
                       {getTypeLabel(item.type)}
                     </AdminChip>
                   </AdminTable.Cell>
+                  <AdminTable.Cell className="whitespace-nowrap text-brown-secondary">
+                    {item.type === 'topic'
+                      ? item.categoryName || (item.categoryId ? `分类#${item.categoryId}` : '未分类')
+                      : '—'}
+                  </AdminTable.Cell>
                   <AdminTable.Cell>
                     <AdminButton
                       type="button"
@@ -262,11 +291,7 @@ export function AdminReviewPage() {
                       onClick={() => setPreviewContent(item)}
                     >
                       <span className="line-clamp-2 break-words" title={item.content}>
-                        {item.type === 'topic' && item.categoryName
-                          ? `【${item.categoryName}】${item.content}`
-                          : item.type === 'topic' && item.categoryId
-                            ? `【分类#${item.categoryId}】${item.content}`
-                            : item.content}
+                        {item.content}
                       </span>
                     </AdminButton>
                   </AdminTable.Cell>
