@@ -16,6 +16,7 @@ import { Skeleton } from '../../components/ui/skeleton';
 import { Spinner } from '../../components/ui/spinner';
 import { formatRelativeTime } from '../../utils/format';
 import './topicDetailPage.scss';
+import { AdLocation } from '../../types/advertisement';
 
 export const TopicDetailPage = () => {
   const { id } = useParams();
@@ -140,7 +141,7 @@ export const TopicDetailPage = () => {
           </div>
         </Card>
 
-        <AdBanner location="topic_banner" className="topic-banner-slot" />
+        <AdBanner location={AdLocation.TOPIC_BANNER} className="topic-banner-slot" />
 
         <div className="posts-section">
           <h3 className="page-section-title section-title">相关动态</h3>

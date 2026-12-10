@@ -14,13 +14,13 @@ import { AdminTable, AdminTableSkeleton } from '../../components/admin/adminTabl
 import { AdminFilterBar, AdminFilterField, AdminPageHeader } from '../../components/admin/adminFilterToolbar';
 import { useFormErrors, type FormErrors } from '../../hooks/useFormErrors';
 import { validators, validateForm } from '../../utils/validators';
+import { ADMIN_PAGE_SIZE as PAGE_SIZE } from '../../constants/pagination';
 
 const SENSITIVE_QUERY = {
   page: { kind: 'number', default: 1 },
   keyword: { kind: 'string', default: '' },
 } as const;
 
-const PAGE_SIZE = 20;
 
 const WORD_FIELDS = ['word', 'replaceWith', 'category'] as const;
 const ADD_FORM_ID = 'add-sensitive-word-form';

@@ -186,6 +186,20 @@ export const PetGenderOptions = [
   { value: PetGender.FEMALE, label: '母' },
 ];
 
+/** 领养字典标签：页面统一走这里，避免各页重复维护同一枚举的文案。 */
+export const adoptionStatusLabel = (status: AdoptionStatus) =>
+  AdoptionStatusOptions.find((o) => o.value === status)?.label ?? '未知';
+
+export const applicationStatusLabel = (status: ApplicationStatus) =>
+  ApplicationStatusOptions.find((o) => o.value === status)?.label ?? '未知';
+
+export const petTypeLabel = (type: PetType) =>
+  PetTypeOptions.find((o) => o.value === type)?.label ?? '未知';
+
+export const petGenderLabel = (gender: PetGender) =>
+  PetGenderOptions.find((o) => o.value === gender)?.label ?? '未知';
+
+
 // ========== 领养回访（R6） ==========
 
 /** 回访记录信息 */

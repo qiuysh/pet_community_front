@@ -22,6 +22,7 @@ import {
 import { PetInfo } from '../types/pet';
 import { getDefaultScheduleTime, toScheduleValue } from '../components/post/schedulePicker';
 import { reportError } from '../utils/errorReport';
+import { MAX_SCHEDULE_DAYS } from '../constants/limits';
 
 // 将 RFC3339 字符串转换为本地时间格式 (YYYY-MM-DDTHH:mm)。
 export const toLocalDatetimeInput = (rfc3339: string): string => {
@@ -229,9 +230,9 @@ export function usePostEditor() {
     if (scheduledDate.getTime() <= now.getTime()) {
       return { error: '定时发布时间不能早于当前时间' };
     }
-    const sevenDaysLater = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
-    if (scheduledDate.getTime() > sevenDaysLater.getTime()) {
-      return { error: '定时发布时间最多延迟7天' };
+    const latest = new Date(now.getTime() + MAX_SCHEDULE_DAYS * 24 * 60 * 60 * 1000);
+    if (scheduledDate.getTime() > latest.getTime()) {
+      return { error: `定时发布时间最多延迟${MAX_SCHEDULE_DAYS}天` };
     }
     return { value: scheduledAt };
   };

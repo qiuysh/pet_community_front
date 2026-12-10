@@ -8,7 +8,19 @@ import {
   updateAnnouncementStatus,
   pinAnnouncement
 } from '../../api/admin';
-import type { SystemNotification, Announcement } from '../../types/admin';
+import {
+  type SystemNotification,
+  type Announcement,
+  NotificationTypeOptions,
+  NotificationStatusOptions,
+  NotificationTargetTypeOptions,
+  AnnouncementTypeOptions,
+  AnnouncementStatusOptions,
+  NotificationStatus,
+  NotificationType,
+  AnnouncementStatus,
+  AnnouncementType,
+} from '../../types/admin';
 import { NotificationForm, NotificationPreview } from '../../components/admin/notificationForm';
 import { AnnouncementForm } from '../../components/admin/announcementForm';
 import { Pagination } from '../../components/admin/pagination';
@@ -24,6 +36,7 @@ import { adminActionClass, adminUi } from '../../styles/adminUi';
 import { useAdminTabQuery } from '../../hooks/useAdminTabQuery';
 import { useSyncedSearchParams } from '../../hooks/useSyncedSearchParams';
 import { useConfirm } from '../../hooks/useConfirm';
+import { ADMIN_PAGE_SIZE as PAGE_SIZE } from '../../constants/pagination';
 
 type TabType = 'notification' | 'announcement';
 const NOTIFICATION_TABS = ['notification', 'announcement'] as const;
@@ -34,39 +47,6 @@ const NOTIFY_ADMIN_QUERY = {
   status: { kind: 'string', default: '-1' },
 } as const;
 
-const PAGE_SIZE = 20;
-
-const notificationTypes = [
-  { value: 0, label: '全部类型' },
-  { value: 1, label: '系统通知' },
-  { value: 2, label: '公告' },
-  { value: 3, label: '维护通知' },
-];
-
-const notificationStatus = [
-  { value: -1, label: '全部状态' },
-  { value: 0, label: '草稿' },
-  { value: 1, label: '已发送' },
-];
-
-const announcementTypes = [
-  { value: 0, label: '全部类型' },
-  { value: 1, label: '系统公告' },
-  { value: 2, label: '活动公告' },
-  { value: 3, label: '维护公告' },
-];
-
-const announcementStatus = [
-  { value: -1, label: '全部状态' },
-  { value: 0, label: '已关闭' },
-  { value: 1, label: '发布中' },
-];
-
-const targetTypes = [
-  { value: 0, label: '全部用户' },
-  { value: 1, label: '指定用户组' },
-  { value: 2, label: '特定用户' },
-];
 
 export function AdminNotificationPage() {
   const { confirm, confirmDialog } = useConfirm();
@@ -222,23 +202,23 @@ export function AdminNotificationPage() {
   };
 
   const getNotificationTypeLabel = (type: number) => {
-    return notificationTypes.find(t => t.value === type)?.label || '未知';
+    return NotificationTypeOptions.find(t => t.value === type)?.label || '未知';
   };
 
   const getNotificationStatusLabel = (status: number) => {
-    return notificationStatus.find(s => s.value === status)?.label || '未知';
+    return NotificationStatusOptions.find(s => s.value === status)?.label || '未知';
   };
 
   const getTargetTypeLabel = (targetType: number) => {
-    return targetTypes.find(t => t.value === targetType)?.label || '未知';
+    return NotificationTargetTypeOptions.find(t => t.value === targetType)?.label || '未知';
   };
 
   const getAnnouncementTypeLabel = (type: number) => {
-    return announcementTypes.find(t => t.value === type)?.label || '未知';
+    return AnnouncementTypeOptions.find(t => t.value === type)?.label || '未知';
   };
 
   const getAnnouncementStatusLabel = (status: number) => {
-    return announcementStatus.find(s => s.value === status)?.label || '未知';
+    return AnnouncementStatusOptions.find(s => s.value === status)?.label || '未知';
   };
 
   return (
@@ -295,7 +275,7 @@ export function AdminNotificationPage() {
                   value={typeFilter}
                   onChange={(e) => setQuery({ type: e.target.value })}
                 >
-                  {notificationTypes.map((item) => (
+                  {NotificationTypeOptions.map((item) => (
                     <option key={item.value} value={item.value}>
                       {item.label}
                     </option>
@@ -305,11 +285,11 @@ export function AdminNotificationPage() {
               <AdminFilterField label="通知状态" htmlFor="notification-status">
                 <AdminSelect
                   id="notification-status"
-                  name="notificationStatus"
+                  name="NotificationStatusOptions"
                   value={statusFilter}
                   onChange={(e) => setQuery({ status: e.target.value })}
                 >
-                  {notificationStatus.map((item) => (
+                  {NotificationStatusOptions.map((item) => (
                     <option key={item.value} value={item.value}>
                       {item.label}
                     </option>
@@ -326,7 +306,7 @@ export function AdminNotificationPage() {
                   value={typeFilter}
                   onChange={(e) => setQuery({ type: e.target.value })}
                 >
-                  {announcementTypes.map((item) => (
+                  {AnnouncementTypeOptions.map((item) => (
                     <option key={item.value} value={item.value}>
                       {item.label}
                     </option>
@@ -336,11 +316,11 @@ export function AdminNotificationPage() {
               <AdminFilterField label="公告状态" htmlFor="announcement-status">
                 <AdminSelect
                   id="announcement-status"
-                  name="announcementStatus"
+                  name="AnnouncementStatusOptions"
                   value={statusFilter}
                   onChange={(e) => setQuery({ status: e.target.value })}
                 >
-                  {announcementStatus.map((item) => (
+                  {AnnouncementStatusOptions.map((item) => (
                     <option key={item.value} value={item.value}>
                       {item.label}
                     </option>
@@ -380,7 +360,7 @@ export function AdminNotificationPage() {
                       </AdminTable.Cell>
                       <AdminTable.Cell className="whitespace-nowrap">
                         <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                          notification.type === 3 ? 'bg-warning/10 text-warning-text' : 'bg-secondary-soft text-secondary-dark'
+                          notification.type === NotificationType.MAINTENANCE ? 'bg-warning/10 text-warning-text' : 'bg-secondary-soft text-secondary-dark'
                         }`}>
                           {getNotificationTypeLabel(notification.type)}
                         </span>
@@ -390,7 +370,7 @@ export function AdminNotificationPage() {
                       </AdminTable.Cell>
                       <AdminTable.Cell className="whitespace-nowrap">
                         <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                          notification.status === 1 ? 'bg-success/10 text-success-text' : 'bg-warning/10 text-warning-text'
+                          notification.status === NotificationStatus.SENT ? 'bg-success/10 text-success-text' : 'bg-warning/10 text-warning-text'
                         }`}>
                           {getNotificationStatusLabel(notification.status)}
                         </span>
@@ -411,7 +391,7 @@ export function AdminNotificationPage() {
                           >
                             预览
                           </AdminButton>
-                          {notification.status === 0 && (
+                          {notification.status === NotificationStatus.DRAFT && (
                             <AdminButton
                               type="button"
                               variant="ghost"
@@ -488,14 +468,14 @@ export function AdminNotificationPage() {
                       </AdminTable.Cell>
                       <AdminTable.Cell className="whitespace-nowrap">
                         <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                          announcement.type === 3 ? 'bg-warning/10 text-warning-text' : 'bg-secondary-soft text-secondary-dark'
+                          announcement.type === AnnouncementType.MAINTENANCE ? 'bg-warning/10 text-warning-text' : 'bg-secondary-soft text-secondary-dark'
                         }`}>
                           {getAnnouncementTypeLabel(announcement.type)}
                         </span>
                       </AdminTable.Cell>
                       <AdminTable.Cell className="whitespace-nowrap">
                         <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                          announcement.status === 1 ? 'bg-success/10 text-success-text' : 'bg-muted text-brown-muted'
+                          announcement.status === AnnouncementStatus.PUBLISHED ? 'bg-success/10 text-success-text' : 'bg-muted text-brown-muted'
                         }`}>
                           {getAnnouncementStatusLabel(announcement.status)}
                         </span>
@@ -509,7 +489,7 @@ export function AdminNotificationPage() {
                       </AdminTable.Cell>
                       <AdminTable.Cell className="whitespace-nowrap">
                         <div className={adminUi.actions}>
-                          {announcement.status === 1 && (
+                          {announcement.status === AnnouncementStatus.PUBLISHED && (
                             <AdminButton
                               type="button"
                               variant="ghost"
@@ -523,9 +503,9 @@ export function AdminNotificationPage() {
                             type="button"
                             variant="ghost"
                             onClick={() => handleToggleAnnouncementStatus(announcement.id, announcement.status)}
-                            className={adminActionClass(announcement.status === 1 ? 'warning' : 'success')}
+                            className={adminActionClass(announcement.status === AnnouncementStatus.PUBLISHED ? 'warning' : 'success')}
                           >
-                            {announcement.status === 1 ? '关闭' : '发布'}
+                            {announcement.status === AnnouncementStatus.PUBLISHED ? '关闭' : '发布'}
                           </AdminButton>
                           <AdminButton
                             type="button"

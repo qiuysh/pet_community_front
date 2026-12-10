@@ -18,6 +18,8 @@ import { AdminSelect } from '../../components/admin/adminField';
 import { AdminChip, type AdminChipTone } from '../../components/admin/adminChip';
 import { AdminTable, AdminTableSkeleton } from '../../components/admin/adminTable';
 import { AdminFilterBar, AdminFilterField, AdminPageHeader } from '../../components/admin/adminFilterToolbar';
+import { ADMIN_PAGE_SIZE as PAGE_SIZE } from '../../constants/pagination';
+import { REPORT_STATUS_LABELS, reportReasonLabel } from '../../constants/dictionaries';
 
 type StatusFilter = 'all' | '0' | '1' | '2';
 type ReasonFilter = 'all' | 'spam' | 'adult' | 'attack' | 'other';
@@ -28,19 +30,6 @@ interface ListResult {
   total: number;
 }
 
-const STATUS_LABELS: Record<number, string> = {
-  0: '待处理',
-  1: '已处理',
-  2: '已忽略',
-};
-
-const REASON_LABELS: Record<string, string> = {
-  spam: '垃圾信息',
-  adult: '色情低俗',
-  attack: '人身攻击',
-  other: '其他',
-};
-
 const REPORT_QUERY = {
   page: { kind: 'number', default: 1 },
   status: { kind: 'string', default: 'all', values: ['all', '0', '1', '2'] as const },
@@ -48,7 +37,6 @@ const REPORT_QUERY = {
   target: { kind: 'string', default: 'all', values: ['all', 'post', 'comment'] as const },
 } as const;
 
-const PAGE_SIZE = 20;
 
 export function AdminReportPage() {
   const [query, setQuery] = useSyncedSearchParams(REPORT_QUERY, {
@@ -236,7 +224,7 @@ export function AdminReportPage() {
                   </AdminTable.Cell>
                   <AdminTable.Cell>
                     <div className="flex flex-wrap items-start gap-2">
-                      <AdminChip tone="neutral">{REASON_LABELS[item.reasonType] || item.reasonType}</AdminChip>
+                      <AdminChip tone="neutral">{reportReasonLabel(item.reasonType)}</AdminChip>
                       <span className="line-clamp-2 break-words text-brown-secondary" title={item.reason}>
                         {item.reason}
                       </span>
@@ -247,7 +235,7 @@ export function AdminReportPage() {
                   </AdminTable.Cell>
                   <AdminTable.Cell className="whitespace-nowrap">
                     <AdminChip tone={getStatusTone(item.status)}>
-                      {STATUS_LABELS[item.status] ?? item.status}
+                      {REPORT_STATUS_LABELS[item.status] ?? item.status}
                     </AdminChip>
                   </AdminTable.Cell>
                   <AdminTable.Cell className="whitespace-nowrap text-brown-muted">

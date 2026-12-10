@@ -28,6 +28,8 @@ import {
 } from '../types/user';
 import { VerificationChannel, VerificationMode } from '../components/profile/verificationCodeModal';
 import type { FormErrors } from './useFormErrors';
+import { MAX_AVATAR_IMAGE_BYTES } from '../constants/limits';
+import { getOrCreateDemoOAuthCode } from '../utils/demoOAuth';
 
 /** 资料 tab 的脏值只看这 5 个可编辑字段（头像上传即时生效，不参与判定） */
 function profileFormKey(source: {
@@ -67,19 +69,6 @@ const focusField = (field: ProfileField) => {
   });
 };
 
-const DEMO_OAUTH_KEY = (platform: string) => `pet_demo_oauth_${platform}`;
-
-function getOrCreateDemoOAuthCode(platform: string): string {
-  try {
-    const existing = localStorage.getItem(DEMO_OAUTH_KEY(platform));
-    if (existing) return existing;
-    const code = `demo_${platform}_${crypto.randomUUID?.() ?? `${Date.now()}_${Math.random().toString(36).slice(2)}`}`;
-    localStorage.setItem(DEMO_OAUTH_KEY(platform), code);
-    return code;
-  } catch {
-    return `demo_${platform}_${Date.now()}`;
-  }
-}
 
 export type BindActionState = {
   channel: VerificationChannel;
@@ -267,7 +256,7 @@ export function useProfileSettings() {
       showErrorToast('仅支持 JPG、PNG、WebP 格式');
       return;
     }
-    if (file.size > 2 * 1024 * 1024) {
+    if (file.size > MAX_AVATAR_IMAGE_BYTES) {
       showErrorToast('头像大小不能超过 2MB');
       return;
     }

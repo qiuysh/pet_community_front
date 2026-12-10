@@ -1,5 +1,13 @@
 import { useState, useEffect } from 'react';
-import type { SystemNotification, CreateNotificationRequest, UpdateNotificationRequest } from '../../types/admin';
+import {
+  type SystemNotification,
+  type CreateNotificationRequest,
+  type UpdateNotificationRequest,
+  NotificationTypeFormOptions,
+  NotificationTargetTypeOptions,
+  NotificationTargetType,
+  NotificationType,
+} from '../../types/admin';
 import { createNotification, updateNotification } from '../../api/admin';
 import { useToast } from '../toast';
 import { useFormErrors, type FormErrors } from '../../hooks/useFormErrors';
@@ -15,18 +23,6 @@ interface NotificationFormProps {
   onSuccess: () => void;
 }
 
-const notificationTypes = [
-  { value: 1, label: '系统通知' },
-  { value: 2, label: '公告' },
-  { value: 3, label: '维护通知' },
-];
-
-const targetTypes = [
-  { value: 0, label: '全部用户' },
-  { value: 1, label: '指定用户组' },
-  { value: 2, label: '特定用户' },
-];
-
 const FORM_ID = 'notification-form';
 const NOTIFICATION_FIELDS = ['title', 'content', 'targetIds', 'publishAt'] as const;
 
@@ -35,7 +31,7 @@ export function NotificationForm({ notification, onClose, onSuccess }: Notificat
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [type, setType] = useState<1 | 2 | 3>(1);
-  const [targetType, setTargetType] = useState<0 | 1 | 2>(0);
+  const [targetType, setTargetType] = useState<NotificationTargetType>(NotificationTargetType.ALL);
   const [targetIds, setTargetIds] = useState('');
   const [publishAt, setPublishAt] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -46,7 +42,7 @@ export function NotificationForm({ notification, onClose, onSuccess }: Notificat
       setTitle(notification.title);
       setContent(notification.content);
       setType(notification.type as 1 | 2 | 3);
-      setTargetType(notification.targetType as 0 | 1 | 2);
+      setTargetType(notification.targetType as NotificationTargetType);
       if (notification.targetIds) {
         setTargetIds(notification.targetIds);
       }
@@ -67,7 +63,7 @@ export function NotificationForm({ notification, onClose, onSuccess }: Notificat
     if (!notification) {
       rules.publishAt = [validators.futureDateTime('定时推送时间必须晚于当前时间')];
     }
-    if (targetType !== 0) {
+    if (targetType !== NotificationTargetType.ALL) {
       rules.targetIds = [validators.required('请填写目标用户ID')];
     }
     const next = validateForm({ title, content, targetIds, publishAt }, rules) as FormErrors<
@@ -168,7 +164,7 @@ export function NotificationForm({ notification, onClose, onSuccess }: Notificat
             value={type}
             onChange={(e) => setType(parseInt(e.target.value) as 1 | 2 | 3)}
           >
-            {notificationTypes.map((item) => (
+            {NotificationTypeFormOptions.map((item) => (
               <option key={item.value} value={item.value}>
                 {item.label}
               </option>
@@ -186,7 +182,7 @@ export function NotificationForm({ notification, onClose, onSuccess }: Notificat
             value={targetType}
             onChange={(e) => setTargetType(parseInt(e.target.value) as 0 | 1 | 2)}
           >
-            {targetTypes.map((item) => (
+            {NotificationTargetTypeOptions.map((item) => (
               <option key={item.value} value={item.value}>
                 {item.label}
               </option>
@@ -194,7 +190,7 @@ export function NotificationForm({ notification, onClose, onSuccess }: Notificat
           </AdminSelect>
         </div>
 
-        {(targetType === 1 || targetType === 2) && (
+        {(targetType !== NotificationTargetType.ALL) && (
           <div>
             <AdminLabel htmlFor="notification-target-ids">目标用户ID（逗号分隔）</AdminLabel>
             <AdminInput
@@ -265,7 +261,7 @@ interface NotificationPreviewProps {
 }
 
 export function NotificationPreview({ title, content, type, onClose }: NotificationPreviewProps) {
-  const typeLabel = notificationTypes.find((t) => t.value === type)?.label || '系统通知';
+  const typeLabel = NotificationTypeFormOptions.find((t) => t.value === type)?.label || '系统通知';
 
   return (
     <Modal
@@ -280,7 +276,7 @@ export function NotificationPreview({ title, content, type, onClose }: Notificat
       }
     >
       <div className="flex items-center gap-2 mb-4">
-        <AdminChip tone={type === 3 ? 'warning' : 'secondary'}>{typeLabel}</AdminChip>
+        <AdminChip tone={type === NotificationType.MAINTENANCE ? 'warning' : 'secondary'}>{typeLabel}</AdminChip>
       </div>
 
       <h3 className="page-content-title mb-4">{title}</h3>

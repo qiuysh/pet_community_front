@@ -1,23 +1,11 @@
 import type { ReportStatsResponse } from '../../types/admin';
 import { Skeleton } from '../ui';
+import { reportReasonLabel, reportTargetLabel } from '../../constants/dictionaries';
 
 interface ReportStatsProps {
   stats: ReportStatsResponse | null;
   loading?: boolean;
 }
-
-const REASON_LABELS: Record<string, string> = {
-  spam: '垃圾信息',
-  adult: '色情低俗',
-  attack: '人身攻击',
-  other: '其他',
-};
-
-const TARGET_LABELS: Record<string, string> = {
-  post: '动态',
-  comment: '评论',
-  user: '用户',
-};
 
 export function ReportStats({ stats, loading }: ReportStatsProps) {
   if (loading && !stats) {
@@ -61,7 +49,7 @@ export function ReportStats({ stats, loading }: ReportStatsProps) {
               <div className="space-y-2">
                 {stats.byReasonType.map((item) => (
                   <div key={item.type} className="flex items-center justify-between text-sm">
-                    <span className="text-brown-secondary">{REASON_LABELS[item.type] || item.type}</span>
+                    <span className="text-brown-secondary">{reportReasonLabel(item.type)}</span>
                     <span className="font-medium text-brown">{item.count}</span>
                   </div>
                 ))}
@@ -74,7 +62,7 @@ export function ReportStats({ stats, loading }: ReportStatsProps) {
               <div className="space-y-2">
                 {stats.byTargetType.map((item) => (
                   <div key={item.type} className="flex items-center justify-between text-sm">
-                    <span className="text-brown-secondary">{TARGET_LABELS[item.type] || item.type}</span>
+                    <span className="text-brown-secondary">{reportTargetLabel(item.type)}</span>
                     <span className="font-medium text-brown">{item.count}</span>
                   </div>
                 ))}

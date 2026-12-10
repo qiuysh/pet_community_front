@@ -21,6 +21,7 @@ import {
 } from '../utils/session';
 import { ApiError } from '../utils/error';
 import { presentError } from '../utils/errorReport';
+import { ErrorCode } from '../types/common';
 
 export { ApiError };
 
@@ -163,7 +164,7 @@ const createApiInstance = (): AxiosInstance => {
       const httpStatus = response.status;
 
       // 成功响应
-      if (code === 0 || code === undefined) {
+      if (code === ErrorCode.Success || code === undefined) {
         return data;
       }
 

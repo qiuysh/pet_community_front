@@ -14,12 +14,12 @@ import { Button } from '../../components/ui/button';
 import { Card } from '../../components/ui/card';
 import { EmptyState } from '../../components/ui/emptyState';
 import { Spinner } from '../../components/ui/spinner';
+import { USER_PAGE_SIZE as PAGE_SIZE } from '../../constants/pagination';
 
 const LOST_PET_QUERY = {
   page: { kind: 'number', default: 1 },
 } as const;
 
-const PAGE_SIZE = 10;
 
 function statusChipClass(status: number): string {
   switch (status) {

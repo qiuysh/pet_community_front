@@ -4,19 +4,12 @@ import type { AdminOperationLog, FrontUser } from '../../types/admin';
 import { Modal } from '../ui/modal';
 import { Spinner } from '../ui/spinner';
 import { AdminChip } from './adminChip';
+import { userStatusLabel, userGenderLabel } from '../../constants/dictionaries';
 
 interface FrontUserDetailDialogProps {
   userId: number | null;
   onClose: () => void;
 }
-
-const genderText = (gender: number) => {
-  if (gender === 1) return '男';
-  if (gender === 2) return '女';
-  return '保密';
-};
-
-const statusText = (status: number) => (status === 2 ? '已封禁' : status === 1 ? '正常' : '未知');
 
 /** 前台用户详情：基础资料 + 最近操作轨迹（数据来自 /admin/front-users/:id 与 /admin/front-users/logs） */
 export const FrontUserDetailDialog = ({ userId, onClose }: FrontUserDetailDialogProps) => {
@@ -60,7 +53,7 @@ export const FrontUserDetailDialog = ({ userId, onClose }: FrontUserDetailDialog
         ['用户 ID', String(user.id)],
         ['手机号', user.phone || '-'],
         ['邮箱', user.email || '-'],
-        ['性别', genderText(user.gender)],
+        ['性别', userGenderLabel(user.gender)],
         ['所在地', user.location || '-'],
         ['养宠年限', user.petYears || '-'],
         ['个性签名', user.signature || '-'],
@@ -87,7 +80,7 @@ export const FrontUserDetailDialog = ({ userId, onClose }: FrontUserDetailDialog
             </div>
             <div>
               <div className="font-medium text-brown">{user.nickname || `用户${user.id}`}</div>
-              <AdminChip tone={user.status === 2 ? 'danger' : 'success'}>{statusText(user.status)}</AdminChip>
+              <AdminChip tone={user.status === 2 ? 'danger' : 'success'}>{userStatusLabel(user.status)}</AdminChip>
             </div>
           </div>
 

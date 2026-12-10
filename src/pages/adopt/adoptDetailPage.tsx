@@ -4,7 +4,13 @@ import { ICON_SIZE } from '../../styles/iconSize';
 import { useAdoptDetail } from '../../hooks/useAdoptDetail';
 import { useUserStore } from '../../stores/userStore';
 import { maskContact } from '../../utils/contactPrivacy';
-import { PetType, AdoptionStatus, PetGender, ApplicationStatus } from '../../types/adopt';
+import {
+  AdoptionStatus,
+  ApplicationStatus,
+  adoptionStatusLabel,
+  petGenderLabel,
+  petTypeLabel,
+} from '../../types/adopt';
 import { AdoptionApplyForm } from '../../components/adopt/adoptionApplyForm';
 import { AdoptionReview } from '../../components/adopt/adoptionReview';
 import { AdoptionFollowUpPanel } from '../../components/adopt/adoptionFollowUpPanel';
@@ -55,35 +61,6 @@ export const AdoptDetailPage = () => {
     navigate(
       `/messages/new?userId=${encodeURIComponent(adopt.userId)}&nickname=${encodeURIComponent(adopt.userNickname)}`,
     );
-  };
-
-  const getPetTypeLabel = (petType: PetType) => {
-    const labels = {
-      [PetType.CAT]: '猫咪',
-      [PetType.DOG]: '狗狗',
-      [PetType.BIRD]: '鸟类',
-      [PetType.FISH]: '鱼类',
-      [PetType.OTHER]: '其他',
-    };
-    return labels[petType] || '未知';
-  };
-
-  const getGenderLabel = (gender: PetGender) => {
-    const labels = {
-      [PetGender.UNKNOWN]: '未知',
-      [PetGender.MALE]: '公',
-      [PetGender.FEMALE]: '母',
-    };
-    return labels[gender] || '未知';
-  };
-
-  const getStatusLabel = (status: AdoptionStatus) => {
-    const labels = {
-      [AdoptionStatus.PENDING]: '待领养',
-      [AdoptionStatus.ADOPTED]: '已领养',
-      [AdoptionStatus.CANCELLED]: '已取消',
-    };
-    return labels[status] || '未知';
   };
 
   if (loading) {
@@ -145,14 +122,14 @@ export const AdoptDetailPage = () => {
                 ? 'bg-primary-soft text-primary-text'
                 : 'bg-error/10 text-error-dark'
             }`}>
-              {getStatusLabel(adopt.status)}
+              {adoptionStatusLabel(adopt.status)}
             </span>
           </div>
 
           <div className="flex items-center gap-4 text-sm text-brown-muted mb-3">
-            <span>{getPetTypeLabel(adopt.petType)}</span>
+            <span>{petTypeLabel(adopt.petType)}</span>
             {adopt.petAge && <span>年龄: {adopt.petAge}</span>}
-            <span>性别: {getGenderLabel(adopt.petGender)}</span>
+            <span>性别: {petGenderLabel(adopt.petGender)}</span>
           </div>
 
           {adopt.healthStatus && (

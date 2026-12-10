@@ -1,14 +1,17 @@
 /** 后端寻宠状态：1 寻找中，2 已找到，3 已结束 */
-export const LOST_PET_STATUS = {
-  searching: 1,
-  found: 2,
-  closed: 3,
-} as const;
+export enum LostPetStatus {
+  searching = 1,
+  found = 2,
+  closed = 3,
+}
+
+/** 兼容旧导出名 */
+export const LOST_PET_STATUS = LostPetStatus;
 
 export const LOST_PET_STATUS_LABEL: Record<number, string> = {
-  [LOST_PET_STATUS.searching]: '寻找中',
-  [LOST_PET_STATUS.found]: '已找回',
-  [LOST_PET_STATUS.closed]: '已结束',
+  [LostPetStatus.searching]: '寻找中',
+  [LostPetStatus.found]: '已找回',
+  [LostPetStatus.closed]: '已结束',
 };
 
 export interface LostPetShareSource {

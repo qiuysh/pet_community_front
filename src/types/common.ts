@@ -28,6 +28,13 @@ export interface IRequestConfig {
     headers?: Record<string, string>;
 }
 
+// 内容可见性：与后端 model/pet.go、model/post.go 的 0公开/1仅粉丝/2仅自己 对齐
+export enum Visibility {
+    PUBLIC = 0,
+    FOLLOWERS = 1,
+    PRIVATE = 2,
+}
+
 // 错误码枚举
 export enum ErrorCode {
     Success = 0,

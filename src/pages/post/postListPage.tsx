@@ -20,6 +20,7 @@ import { PostLocationLink } from '../../components/post/postLocationLink';
 import { PostImage } from '../../components/post/postImage';
 import '../../components/post/postImage.scss';
 import './postListPage.scss';
+import { AdLocation } from '../../types/advertisement';
 
 const TABS: { key: PostTab; label: string }[] = [
   { key: 'all', label: '推荐' },
@@ -63,7 +64,7 @@ export const PostListPage = () => {
         )}
       </div>
 
-      <AdBanner location="home_banner" className="home-banner-slot" />
+      <AdBanner location={AdLocation.HOME_BANNER} className="home-banner-slot" />
 
       {/* key 随 tab/页码变化：切筛选或翻页时整列重新错峰进场，等价于一次淡入切换 */}
       <div className="post-list motion-list" key={`${tab}-${page}`}>

@@ -1,5 +1,10 @@
 import { useState, useEffect } from 'react';
-import type { Announcement, CreateAnnouncementRequest, UpdateAnnouncementRequest } from '../../types/admin';
+import {
+  type Announcement,
+  type CreateAnnouncementRequest,
+  type UpdateAnnouncementRequest,
+  AnnouncementTypeOptions,
+} from '../../types/admin';
 import { createAnnouncement, updateAnnouncement } from '../../api/admin';
 import { showSuccessToast, showErrorToast } from '../../utils/toastManager';
 import { useFormErrors, type FormErrors } from '../../hooks/useFormErrors';
@@ -13,12 +18,6 @@ interface AnnouncementFormProps {
   onClose: () => void;
   onSuccess: () => void;
 }
-
-const announcementTypes = [
-  { value: 1, label: '系统公告' },
-  { value: 2, label: '活动公告' },
-  { value: 3, label: '维护公告' },
-];
 
 const FORM_ID = 'announcement-form';
 const ANNOUNCEMENT_FIELDS = ['title', 'content', 'sortOrder', 'endAt'] as const;
@@ -150,7 +149,7 @@ export function AnnouncementForm({ announcement, onClose, onSuccess }: Announcem
             value={type}
             onChange={(e) => setType(parseInt(e.target.value))}
           >
-            {announcementTypes.map((item) => (
+            {AnnouncementTypeOptions.map((item) => (
               <option key={item.value} value={item.value}>
                 {item.label}
               </option>

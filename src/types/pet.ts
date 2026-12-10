@@ -1,13 +1,30 @@
 import type { LucideIcon } from 'lucide-react';
 import { Dog, Cat, Rabbit, Bird, Fish, PawPrint } from 'lucide-react';
+import { Visibility } from './common';
+
+/** 宠物类型码：1 狗狗 / 2 猫咪 / 3 小宠 / 4 鸟类 / 5 水族 */
+export enum PetTypeCode {
+  DOG = 1,
+  CAT = 2,
+  SMALL = 3,
+  BIRD = 4,
+  AQUATIC = 5,
+}
+
+/** 宠物性别码：0 保密/未知 / 1 公 / 2 母 */
+export enum PetGenderCode {
+  UNKNOWN = 0,
+  MALE = 1,
+  FEMALE = 2,
+}
 
 /** R5：与动态一致 0公开 / 1仅粉丝 / 2仅自己 */
-export type PetVisibility = 0 | 1 | 2;
+export type PetVisibility = Visibility;
 
 export const PetVisibilityOptions: Array<{ value: PetVisibility; label: string; hint: string }> = [
-  { value: 0, label: '所有人可见', hint: '出现在宠物广场与他人主页' },
-  { value: 1, label: '仅粉丝可见', hint: '只有关注你的人能看' },
-  { value: 2, label: '仅自己可见', hint: '只有你能打开档案' },
+  { value: Visibility.PUBLIC, label: '所有人可见', hint: '出现在宠物广场与他人主页' },
+  { value: Visibility.FOLLOWERS, label: '仅粉丝可见', hint: '只有关注你的人能看' },
+  { value: Visibility.PRIVATE, label: '仅自己可见', hint: '只有你能打开档案' },
 ];
 
 export interface PetInfo {
@@ -186,11 +203,11 @@ export interface PetTypeOption {
 }
 
 export const PetTypeOptions: PetTypeOption[] = [
-  { value: 1, label: '狗狗', emoji: '🐕', Icon: Dog },
-  { value: 2, label: '猫咪', emoji: '🐈', Icon: Cat },
-  { value: 3, label: '小宠', emoji: '🐹', Icon: Rabbit },
-  { value: 4, label: '鸟类', emoji: '🐦', Icon: Bird },
-  { value: 5, label: '水族', emoji: '🐠', Icon: Fish },
+  { value: PetTypeCode.DOG, label: '狗狗', emoji: '🐕', Icon: Dog },
+  { value: PetTypeCode.CAT, label: '猫咪', emoji: '🐈', Icon: Cat },
+  { value: PetTypeCode.SMALL, label: '小宠', emoji: '🐹', Icon: Rabbit },
+  { value: PetTypeCode.BIRD, label: '鸟类', emoji: '🐦', Icon: Bird },
+  { value: PetTypeCode.AQUATIC, label: '水族', emoji: '🐠', Icon: Fish },
 ];
 
 /** 未知宠物类型的兜底图标 */
@@ -202,7 +219,7 @@ export function getPetTypeIcon(petType: number): LucideIcon {
 }
 
 export const GenderOptions = [
-  { value: 0, label: '保密' },
-  { value: 1, label: '公' },
-  { value: 2, label: '母' },
+  { value: PetGenderCode.UNKNOWN, label: '保密' },
+  { value: PetGenderCode.MALE, label: '公' },
+  { value: PetGenderCode.FEMALE, label: '母' },
 ];

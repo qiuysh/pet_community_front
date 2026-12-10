@@ -7,10 +7,11 @@ import { Textarea } from '../ui/input';
 import { useVoiceRecorder } from '../../hooks/useVoiceRecorder';
 import { showErrorToast } from '../../utils/toastManager';
 
-/** 私信图片大小上限（与后端 scene=message 一致） */
-const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
-/** 消息文本上限（与后端校验一致） */
-const MAX_TEXT_LENGTH = 500;
+import {
+  MAX_AVATAR_IMAGE_BYTES as MAX_IMAGE_BYTES,
+  MAX_MESSAGE_TEXT_RUNES as MAX_TEXT_LENGTH,
+} from '../../constants/limits';
+
 /** 与后端 messageImageExts / accept 对齐 */
 const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/gif', 'image/webp']);
 

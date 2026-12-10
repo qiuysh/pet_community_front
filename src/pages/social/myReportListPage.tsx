@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { getReportList, getReportDetail } from '../../api/post';
-import { ReportReasonOptions } from '../../types/post';
 import type { ReportInfo } from '../../types/post';
 import { useAsync, useAsyncEffect } from '../../hooks/useAsync';
 import { useSyncedSearchParams } from '../../hooks/useSyncedSearchParams';
@@ -9,32 +8,17 @@ import { Card } from '../../components/ui/card';
 import { EmptyState } from '../../components/ui/emptyState';
 import { PageHeader } from '../../components/ui/pageHeader';
 import { Skeleton } from '../../components/ui/skeleton';
+import { USER_PAGE_SIZE as PAGE_SIZE } from '../../constants/pagination';
+import {
+  reportStatusLabel,
+  reportTargetLabel,
+  reportReasonLabel,
+} from '../../constants/dictionaries';
 
-const PAGE_SIZE = 10;
 
 const REPORT_LIST_QUERY = {
   page: { kind: 'number', default: 1 },
 } as const;
-
-function statusLabel(status: number) {
-  if (status === 0) return '待处理';
-  if (status === 1) return '已处理';
-  return '已驳回';
-}
-
-function targetLabel(type: string) {
-  const labels: Record<string, string> = {
-    post: '动态',
-    comment: '评论',
-    topic: '话题',
-    user: '用户',
-  };
-  return labels[type] ?? type;
-}
-
-function reasonLabel(type: string) {
-  return ReportReasonOptions.find((option) => option.value === type)?.label ?? type;
-}
 
 function formatTime(value: string) {
   const date = new Date(value);
@@ -93,12 +77,12 @@ export function MyReportListPage() {
             <Card key={report.id} className="space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <span className="entity-name">
-                  {targetLabel(report.targetType)} #{report.targetId}
+                  {reportTargetLabel(report.targetType)} #{report.targetId}
                 </span>
-                <span className="text-xs text-brown-muted">{statusLabel(report.status)}</span>
+                <span className="text-xs text-brown-muted">{reportStatusLabel(report.status)}</span>
               </div>
               <p className="text-sm text-brown-secondary">
-                举报原因：{reasonLabel(report.reasonType)} · {report.reason}
+                举报原因：{reportReasonLabel(report.reasonType)} · {report.reason}
               </p>
               {report.handleResult && (
                 <p className="text-sm text-brown-secondary">处理结果：{report.handleResult}</p>

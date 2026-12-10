@@ -5,6 +5,7 @@ import { useToast } from '../components/toast';
 import { useAsync } from './useAsync';
 import type { FormErrors } from './useFormErrors';
 import { AdoptCreateRequest, PetType, PetGender } from '../types/adopt';
+import { MAX_IMAGE_BATCH, MAX_POST_IMAGE_BYTES } from '../constants/limits';
 
 type AdoptField = 'petName' | 'description' | 'photos' | 'location' | 'contactPhone';
 
@@ -101,15 +102,15 @@ export function useAdoptCreate() {
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
-    const slotsRemaining = 9 - formData.photos.length;
+    const slotsRemaining = MAX_IMAGE_BATCH - formData.photos.length;
     if (slotsRemaining <= 0) {
-      toast.error('最多上传 9 张照片');
+      toast.error(`最多上传 ${MAX_IMAGE_BATCH} 张照片`);
       return;
     }
     const accepted = Array.from(files).slice(0, slotsRemaining);
     const validFiles: File[] = [];
     for (const f of accepted) {
-      if (f.size > 5 * 1024 * 1024) {
+      if (f.size > MAX_POST_IMAGE_BYTES) {
         toast.error(`${f.name} 超过 5MB，已跳过`);
         continue;
       }

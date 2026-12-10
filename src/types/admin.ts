@@ -327,6 +327,76 @@ export interface ReportStatsResponse {
 	byTargetType: ReportTypeCount[];
 }
 
+/** 系统通知类型：1 系统通知 / 2 公告 / 3 维护通知（0 为筛选「全部」） */
+export enum NotificationType {
+    ALL = 0,
+    SYSTEM = 1,
+    ANNOUNCEMENT = 2,
+    MAINTENANCE = 3,
+}
+
+/** 系统通知状态：0 草稿 / 1 已发送（-1 为筛选「全部」） */
+export enum NotificationStatus {
+    DRAFT = 0,
+    SENT = 1,
+}
+
+/** 通知目标类型：0 全部用户 / 1 指定用户组 / 2 特定用户 */
+export enum NotificationTargetType {
+    ALL = 0,
+    GROUP = 1,
+    SPECIFIC = 2,
+}
+
+/** 公告类型：1 系统公告 / 2 活动公告 / 3 维护公告（0 为筛选「全部」） */
+export enum AnnouncementType {
+    ALL = 0,
+    SYSTEM = 1,
+    ACTIVITY = 2,
+    MAINTENANCE = 3,
+}
+
+/** 公告状态：0 已关闭 / 1 发布中（-1 为筛选「全部」） */
+export enum AnnouncementStatus {
+    CLOSED = 0,
+    PUBLISHED = 1,
+}
+
+/** 筛选/表单共享选项：0/-1 为「全部」哨兵，其余取 enum 值 */
+export const NotificationTypeOptions = [
+    { value: NotificationType.ALL, label: '全部类型' },
+    { value: NotificationType.SYSTEM, label: '系统通知' },
+    { value: NotificationType.ANNOUNCEMENT, label: '公告' },
+    { value: NotificationType.MAINTENANCE, label: '维护通知' },
+];
+
+export const NotificationTypeFormOptions = NotificationTypeOptions.filter((o) => o.value !== NotificationType.ALL);
+
+export const NotificationStatusOptions = [
+    { value: -1, label: '全部状态' },
+    { value: NotificationStatus.DRAFT, label: '草稿' },
+    { value: NotificationStatus.SENT, label: '已发送' },
+];
+
+export const NotificationTargetTypeOptions = [
+    { value: NotificationTargetType.ALL, label: '全部用户' },
+    { value: NotificationTargetType.GROUP, label: '指定用户组' },
+    { value: NotificationTargetType.SPECIFIC, label: '特定用户' },
+];
+
+export const AnnouncementTypeOptions = [
+    { value: AnnouncementType.ALL, label: '全部类型' },
+    { value: AnnouncementType.SYSTEM, label: '系统公告' },
+    { value: AnnouncementType.ACTIVITY, label: '活动公告' },
+    { value: AnnouncementType.MAINTENANCE, label: '维护公告' },
+];
+
+export const AnnouncementStatusOptions = [
+    { value: -1, label: '全部状态' },
+    { value: AnnouncementStatus.CLOSED, label: '已关闭' },
+    { value: AnnouncementStatus.PUBLISHED, label: '发布中' },
+];
+
 export interface SystemNotification {
 	id: number;
 	type: number;
@@ -349,8 +419,8 @@ export interface NotificationListResponse {
 export interface CreateNotificationRequest {
 	title: string;
 	content: string;
-	type: 1 | 2 | 3;
-	targetType: 0 | 1 | 2;
+	type: NotificationType;
+	targetType: NotificationTargetType;
 	targetIds?: number[];
 	publishAt?: string;
 }
@@ -358,8 +428,8 @@ export interface CreateNotificationRequest {
 export interface UpdateNotificationRequest {
 	title?: string;
 	content?: string;
-	type?: 1 | 2 | 3;
-	targetType?: 0 | 1 | 2;
+	type?: NotificationType;
+	targetType?: NotificationTargetType;
 	targetIds?: number[];
 	publishAt?: string;
 }
@@ -402,5 +472,5 @@ export interface UpdateAnnouncementRequest {
 }
 
 export interface UpdateAnnouncementStatusRequest {
-	status: 0 | 1;
+	status: AnnouncementStatus;
 }

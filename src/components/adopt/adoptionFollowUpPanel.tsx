@@ -4,6 +4,7 @@ import type { AdoptionFollowUpCreateRequest } from '../../types/adopt';
 import { useAsync } from '../../hooks/useAsync';
 import { showErrorToast, showSuccessToast } from '../../utils/toastManager';
 import { Button } from '../ui/button';
+import { MAX_IMAGE_BATCH as MAX_PHOTOS } from '../../constants/limits';
 
 interface AdoptionFollowUpPanelProps {
   adoptionId: number;
@@ -16,8 +17,6 @@ const TYPE_OPTIONS = [
   { value: 'photo', label: '照片回访' },
   { value: 'online', label: '线上回访' },
 ] as const;
-
-const MAX_PHOTOS = 9;
 
 /** 领养回访提交表单（R6）：仅当事双方在详情页可见，图片走统一上传封装。 */
 export function AdoptionFollowUpPanel({

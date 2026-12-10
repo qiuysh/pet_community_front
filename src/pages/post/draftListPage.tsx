@@ -14,6 +14,7 @@ import { ConfirmDialog } from '../../components/ui/confirmDialog';
 import { EmptyState } from '../../components/ui/emptyState';
 import { PageHeader } from '../../components/ui/pageHeader';
 import { Skeleton } from '../../components/ui/skeleton';
+import { USER_PAGE_SIZE as PAGE_SIZE } from '../../constants/pagination';
 
 function draftPreview(content: string): string {
   const text = content.replace(/\s+/g, ' ').trim();
@@ -25,7 +26,6 @@ const DRAFT_QUERY = {
   page: { kind: 'number', default: 1 },
 } as const;
 
-const PAGE_SIZE = 10;
 
 export function DraftListPage() {
   const [query, setQuery] = useSyncedSearchParams(DRAFT_QUERY);

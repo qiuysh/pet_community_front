@@ -8,6 +8,7 @@ import { formatRelativeTime } from '../../utils/format';
 import { usePostDetail } from '../../hooks/usePostDetail';
 import { usePostComments } from '../../hooks/usePostComments';
 import { ReportReasonOptions } from '../../types/post';
+import { Visibility } from '../../types/common';
 import { MoreHorizontal, Heart } from 'lucide-react';
 import { AdBanner } from '../../components/ad/AdBanner';
 import { ImageLightbox } from '../../components/chat/imageLightbox';
@@ -30,6 +31,7 @@ import { FilterChip } from '../../components/ui/filterChip';
 import { Textarea } from '../../components/ui/input';
 import { ICON_SIZE, iconStroke } from '../../styles/iconSize';
 import './postDetailPage.scss';
+import { AdLocation } from '../../types/advertisement';
 
 const COMMENT_INPUT_ID = 'post-detail-comment-input';
 
@@ -165,8 +167,8 @@ export const PostDetailPage = () => {
               {formatRelativeTime(post.createdAt)}
             </div>
           </div>
-          {post.visibility === 2 && <span className="visibility-tag">私密</span>}
-          {post.visibility === 1 && <span className="visibility-tag">仅粉丝</span>}
+          {post.visibility === Visibility.PRIVATE && <span className="visibility-tag">私密</span>}
+          {post.visibility === Visibility.FOLLOWERS && <span className="visibility-tag">仅粉丝</span>}
         </div>
 
         {post.content && (
@@ -223,7 +225,7 @@ export const PostDetailPage = () => {
         />
       </div>
 
-      <AdBanner location="detail_sidebar" className="detail-sidebar-ad" />
+      <AdBanner location={AdLocation.DETAIL_SIDEBAR} className="detail-sidebar-ad" />
 
       <ShareSheet
         open={shareOpen}

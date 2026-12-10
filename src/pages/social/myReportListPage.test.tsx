@@ -52,7 +52,7 @@ describe('MyReportListPage', () => {
     getReportListMock.mockResolvedValue({ list: [report], total: 1, page: 1, pageSize: 10 });
     renderPage();
     expect(await screen.findByText('动态 #42')).toBeTruthy();
-    expect(screen.getByText(/垃圾广告/)).toBeTruthy();
+    expect(screen.getByText(/垃圾信息/)).toBeTruthy();
     expect(screen.getByText(/已删除内容/)).toBeTruthy();
     expect(screen.getByText('已处理')).toBeTruthy();
   });

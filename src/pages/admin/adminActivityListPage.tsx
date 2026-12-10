@@ -26,6 +26,7 @@ import { AdminTable, AdminTableSkeleton } from '../../components/admin/adminTabl
 import { AdminInput, AdminSelect } from '../../components/admin/adminField';
 import { AdminFilterBar, AdminFilterField, AdminPageHeader } from '../../components/admin/adminFilterToolbar';
 import { adminActionClass, adminUi } from '../../styles/adminUi';
+import { ADMIN_PAGE_SIZE as PAGE_SIZE } from '../../constants/pagination';
 
 interface ListResult {
   list: ActivityInfo[];
@@ -71,7 +72,6 @@ const ACTIVITY_LIST_QUERY = {
   status: { kind: 'string', default: '', values: ACTIVITY_STATUS_VALUES },
 } as const;
 
-const PAGE_SIZE = 20;
 
 export function AdminActivityListPage() {
   const { confirm, confirmDialog } = useConfirm();

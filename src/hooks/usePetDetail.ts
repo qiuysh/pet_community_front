@@ -27,15 +27,16 @@ import {
 } from '../types/pet';
 import type { PostInfo } from '../types/post';
 import { reportError } from '../utils/errorReport';
+import {
+  MAX_IMAGE_BATCH as MAX_ALBUM_BATCH,
+  MAX_POST_IMAGE_BYTES as MAX_ALBUM_IMAGE_BYTES,
+  MAX_VIDEO_BYTES as MAX_ALBUM_VIDEO_BYTES,
+  MAX_ALBUM_VIDEO_DURATION_SEC as MAX_ALBUM_VIDEO_SEC,
+} from '../constants/limits';
 
 export type PetDetailTab = 'album' | 'growth' | 'posts';
 
 const PET_DETAIL_TABS = ['album', 'growth', 'posts'] as const;
-
-const MAX_ALBUM_BATCH = 9;
-const MAX_ALBUM_IMAGE_BYTES = 5 * 1024 * 1024;
-const MAX_ALBUM_VIDEO_BYTES = 50 * 1024 * 1024;
-const MAX_ALBUM_VIDEO_SEC = 60;
 
 function readVideoDuration(file: File): Promise<number> {
   return new Promise((resolve, reject) => {

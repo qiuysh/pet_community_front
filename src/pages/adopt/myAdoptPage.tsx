@@ -12,6 +12,8 @@ import {
   AdoptionStatus,
   AdoptInfo,
   ApplicationStatus,
+  adoptionStatusLabel,
+  applicationStatusLabel,
 } from '../../types/adopt';
 import { useConfirm } from '../../hooks/useConfirm';
 import { useAdminTabQuery } from '../../hooks/useAdminTabQuery';
@@ -25,18 +27,6 @@ import { Tabs } from '../../components/ui/tabs';
 
 type TabKey = 'adopts' | 'applications';
 const MY_ADOPT_TABS = ['adopts', 'applications'] as const;
-
-const adoptStatusText: Record<number, string> = {
-  [AdoptionStatus.PENDING]: '待领养',
-  [AdoptionStatus.ADOPTED]: '已领养',
-  [AdoptionStatus.CANCELLED]: '已取消',
-};
-
-const applicationStatusText: Record<number, string> = {
-  [ApplicationStatus.PENDING]: '审核中',
-  [ApplicationStatus.APPROVED]: '已通过',
-  [ApplicationStatus.REJECTED]: '已拒绝',
-};
 
 /**
  * 我的领养：我发布的送养信息 + 我提交的领养申请。
@@ -167,7 +157,7 @@ export const MyAdoptPage = () => {
                         {adopt.petName}
                       </Link>
                       <span className="shrink-0 rounded bg-secondary-soft px-1.5 py-0.5 text-xs text-secondary-dark">
-                        {adoptStatusText[adopt.status] ?? '未知'}
+                        {adoptionStatusLabel(adopt.status)}
                       </span>
                     </div>
                     <p className="mt-1 line-clamp-2 text-xs text-brown-muted">{adopt.description}</p>
@@ -217,7 +207,7 @@ export const MyAdoptPage = () => {
                   申请 #{application.adoptionId}
                 </Link>
                 <span className="rounded bg-secondary-soft px-1.5 py-0.5 text-xs text-secondary-dark">
-                  {applicationStatusText[application.status] ?? '未知'}
+                  {applicationStatusLabel(application.status)}
                 </span>
               </div>
               <p className="mt-1 line-clamp-2 text-xs text-brown-muted">{application.applicationInfo}</p>

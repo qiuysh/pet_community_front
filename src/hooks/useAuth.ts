@@ -7,20 +7,8 @@ import { reportError } from '../utils/errorReport';
 import { setRememberedUserAccount } from '../utils/authStorage';
 import { useAsync } from './useAsync';
 import { UserLoginRequest, UserRegisterRequest, PasswordResetRequest } from '../types/user';
+import { getOrCreateDemoOAuthCode } from '../utils/demoOAuth';
 
-const DEMO_OAUTH_KEY = (platform: string) => `pet_demo_oauth_${platform}`;
-
-function getOrCreateDemoOAuthCode(platform: string): string {
-  try {
-    const existing = localStorage.getItem(DEMO_OAUTH_KEY(platform));
-    if (existing) return existing;
-    const code = `demo_${platform}_${crypto.randomUUID?.() ?? `${Date.now()}_${Math.random().toString(36).slice(2)}`}`;
-    localStorage.setItem(DEMO_OAUTH_KEY(platform), code);
-    return code;
-  } catch {
-    return `demo_${platform}_${Date.now()}`;
-  }
-}
 
 export interface LoginOptions {
   remember?: boolean;

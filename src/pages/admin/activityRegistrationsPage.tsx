@@ -17,6 +17,7 @@ import { AdminTable, AdminTableSkeleton } from '../../components/admin/adminTabl
 import { AdminSelect } from '../../components/admin/adminField';
 import { AdminFilterBar, AdminFilterField, AdminPageHeader } from '../../components/admin/adminFilterToolbar';
 import { adminActionClass, adminUi } from '../../styles/adminUi';
+import { ADMIN_PAGE_SIZE as PAGE_SIZE } from '../../constants/pagination';
 
 interface ListResult {
   list: RegistrationInfo[];
@@ -47,7 +48,6 @@ const REGISTRATION_QUERY = {
   },
 } as const;
 
-const PAGE_SIZE = 20;
 
 export function ActivityRegistrationsPage() {
   const { id } = useParams<{ id: string }>();

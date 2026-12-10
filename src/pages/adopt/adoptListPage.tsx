@@ -2,7 +2,14 @@ import { Link } from 'react-router-dom';
 import { Lock, MapPin } from 'lucide-react';
 import { useAdoptList } from '../../hooks/useAdoptList';
 import { useUserStore } from '../../stores/userStore';
-import { PetType, AdoptionStatus } from '../../types/adopt';
+import {
+  AdoptionStatus,
+  PetGender,
+  PetType,
+  adoptionStatusLabel,
+  petGenderLabel,
+  petTypeLabel,
+} from '../../types/adopt';
 import { ICON_SIZE, iconStroke } from '../../styles/iconSize';
 import { PostImage } from '../../components/post/postImage';
 import '../../components/post/postImage.scss';
@@ -27,19 +34,6 @@ export const AdoptListPage = () => {
 
   const totalPages = Math.max(1, Math.ceil(total / 10));
 
-  const getStatusLabel = (status: AdoptionStatus) => {
-    switch (status) {
-      case AdoptionStatus.PENDING:
-        return '待领养';
-      case AdoptionStatus.ADOPTED:
-        return '已领养';
-      case AdoptionStatus.CANCELLED:
-        return '已取消';
-      default:
-        return '未知';
-    }
-  };
-
   const getStatusColor = (status: AdoptionStatus) => {
     switch (status) {
       case AdoptionStatus.PENDING:
@@ -50,23 +44,6 @@ export const AdoptListPage = () => {
         return 'bg-error/10 text-error-dark';
       default:
         return 'bg-muted text-brown';
-    }
-  };
-
-  const getPetTypeLabel = (petType: PetType) => {
-    switch (petType) {
-      case PetType.CAT:
-        return '猫咪';
-      case PetType.DOG:
-        return '狗狗';
-      case PetType.BIRD:
-        return '鸟类';
-      case PetType.FISH:
-        return '鱼类';
-      case PetType.OTHER:
-        return '其他';
-      default:
-        return '未知';
     }
   };
 
@@ -172,16 +149,15 @@ export const AdoptListPage = () => {
                         <span
                           className={`px-2 py-0.5 rounded-full text-xs font-medium ${getStatusColor(adopt.status)}`}
                         >
-                          {getStatusLabel(adopt.status)}
+                          {adoptionStatusLabel(adopt.status)}
                         </span>
                       </div>
                       <span className="text-xs text-brown-muted tabular-nums">{formatCount(adopt.applicationCount)} 人申请</span>
                     </div>
                     <div className="flex items-center gap-2 mb-2 text-sm text-brown-muted">
-                      <span>{getPetTypeLabel(adopt.petType)}</span>
+                      <span>{petTypeLabel(adopt.petType)}</span>
                       {adopt.petAge && <span>· {adopt.petAge}</span>}
-                      {adopt.petGender === 1 && <span>· 公</span>}
-                      {adopt.petGender === 2 && <span>· 母</span>}
+                      {adopt.petGender !== PetGender.UNKNOWN && <span>· {petGenderLabel(adopt.petGender)}</span>}
                     </div>
                     <div className="text-sm text-brown-muted truncate">{adopt.description}</div>
                     <div className="flex items-center gap-2 mt-2 text-xs text-brown-light">

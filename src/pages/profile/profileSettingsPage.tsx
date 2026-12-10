@@ -6,6 +6,7 @@ import { useAdminTabQuery } from '../../hooks/useAdminTabQuery';
 import { SettingsIcon } from '../../components/settings/settingsIcons';
 import { BrandSocialIcon, type BrandSocialPlatform } from '../../components/icons/brandSocialIcons';
 import { getDefaultUserAvatar } from '../../utils/avatarUtils';
+import { USER_GENDER_LABELS } from '../../constants/dictionaries';
 import { VerificationCodeModal } from '../../components/profile/verificationCodeModal';
 import { Button } from '../../components/ui/button';
 import { FieldError, FieldLabel, Input, Select, Textarea } from '../../components/ui/input';
@@ -16,6 +17,12 @@ import './profileSettingsPage.scss';
 
 type TabType = 'profile' | 'password' | 'privacy' | 'devices' | 'bindings';
 const SETTINGS_TABS = ['profile', 'password', 'privacy', 'devices', 'bindings'] as const;
+
+/** 性别选项由共享字典派生，避免与后台用户性别文案漂移 */
+const USER_GENDER_OPTIONS = Object.entries(USER_GENDER_LABELS).map(([value, label]) => ({
+  value: Number(value),
+  label,
+}));
 
 export function ProfileSettingsPage() {
   const [activeTab, setActiveTab] = useAdminTabQuery<TabType>('profile', SETTINGS_TABS);
@@ -215,11 +222,7 @@ export function ProfileSettingsPage() {
                       value={String(gender)}
                       onChange={(v) => setGender(Number(v))}
                     >
-                      {[
-                        { value: 0, label: '保密' },
-                        { value: 1, label: '男' },
-                        { value: 2, label: '女' },
-                      ].map((option) => (
+                      {USER_GENDER_OPTIONS.map((option) => (
                         <Radio key={option.value} value={String(option.value)}>
                           {option.label}
                         </Radio>

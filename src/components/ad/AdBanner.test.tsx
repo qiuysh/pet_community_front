@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { AdBanner } from './AdBanner';
 import { Advertisement } from '../../types/advertisement';
 import { ToastProvider } from '../toast';
+import { AdLocation } from '../../types/advertisement';
 
 // 集中 mock ad API:useActiveAds 内部 useAsyncEffect 会触发 getActiveAds,
 // 我们通过控制 mockGetActiveAds 的返回值驱动各分支
@@ -59,14 +60,14 @@ describe('AdBanner 组件', () => {
 
   it('无广告数据时返回 null (不渲染任何节点)', async () => {
     mockGetActiveAds.mockResolvedValue([]);
-    const { container } = renderWith(<AdBanner location="home_banner" />);
+    const { container } = renderWith(<AdBanner location={AdLocation.HOME_BANNER} />);
     await waitFor(() => expect(mockGetActiveAds).toHaveBeenCalled());
     expect(container.firstChild).toBeNull();
   });
 
   it('渲染广告标题与图片,并自动上报 PV', async () => {
     mockGetActiveAds.mockResolvedValue([baseAd]);
-    renderWith(<AdBanner location="home_banner" />);
+    renderWith(<AdBanner location={AdLocation.HOME_BANNER} />);
 
     await waitFor(() => expect(mockGetActiveAds).toHaveBeenCalledWith('home_banner'));
     const img = await screen.findByAltText('新春大促');
@@ -81,7 +82,7 @@ describe('AdBanner 组件', () => {
 
   it('点击广告触发 incrementAdClick 且保留 href 跳转', async () => {
     mockGetActiveAds.mockResolvedValue([baseAd]);
-    renderWith(<AdBanner location="home_banner" />);
+    renderWith(<AdBanner location={AdLocation.HOME_BANNER} />);
 
     const link = await screen.findByRole('link', { name: /广告: 新春大促/ });
     expect(link).toHaveAttribute('href', 'https://example.com/promo');
@@ -95,7 +96,7 @@ describe('AdBanner 组件', () => {
 
   it('rel 包含 sponsored/noopener/noreferrer', async () => {
     mockGetActiveAds.mockResolvedValue([baseAd]);
-    renderWith(<AdBanner location="home_banner" />);
+    renderWith(<AdBanner location={AdLocation.HOME_BANNER} />);
     const link = await screen.findByRole('link', { name: /广告: 新春大促/ });
     const rel = link.getAttribute('rel') ?? '';
     expect(rel).toMatch(/sponsored/);
@@ -106,7 +107,7 @@ describe('AdBanner 组件', () => {
   it('linkUrl 为空时渲染为非交互 div,不上报 Click', async () => {
     const noLinkAd = { ...baseAd, linkUrl: '' };
     mockGetActiveAds.mockResolvedValue([noLinkAd]);
-    renderWith(<AdBanner location="detail_sidebar" />);
+    renderWith(<AdBanner location={AdLocation.DETAIL_SIDEBAR} />);
 
     const img = await screen.findByAltText('新春大促');
     expect(img).toBeInTheDocument();
@@ -121,7 +122,7 @@ describe('AdBanner 组件', () => {
       { ...baseAd, id: 3, title: 'ad-3' },
     ];
     mockGetActiveAds.mockResolvedValue(ads);
-    renderWith(<AdBanner location="topic_banner" limit={2} />);
+    renderWith(<AdBanner location={AdLocation.TOPIC_BANNER} limit={2} />);
 
     await waitFor(() => expect(mockGetActiveAds).toHaveBeenCalled());
     expect(screen.getByAltText('ad-1')).toBeInTheDocument();

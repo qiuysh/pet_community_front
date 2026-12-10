@@ -4,13 +4,12 @@ import type { ChatMessage, IncomingChatMessage } from '../types/social';
 import { showErrorToast, showSuccessToast } from '../utils/toastManager';
 import { useUserStore } from '../stores/userStore';
 import { reportError } from '../utils/errorReport';
+import { MAX_AVATAR_IMAGE_BYTES as MAX_IMAGE_BYTES } from '../constants/limits';
 
 /** 单页消息条数 */
 const PAGE_SIZE = 100;
 /** 定位历史消息时最多回翻页数 */
 const MAX_LOCATE_PAGES = 20;
-/** 私信图片大小上限（与后端 scene=message 一致） */
-const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 /** 定位高亮持续时间 */
 const HIGHLIGHT_MS = 2500;
 

@@ -54,14 +54,12 @@ export const ACTIVITY_RATING_SCORE_OPTIONS = [1, 2, 3, 4, 5] as const;
 /** 星评评语 max */
 export const ACTIVITY_RATING_COMMENT_MAX = 200;
 
-/** 作品图片张数上限 */
-export const ACTIVITY_SUBMISSION_MAX_IMAGES = 9;
-
-/** 作品单图大小上限（与后端 utils.MaxPostImageBytes 一致） */
-export const ACTIVITY_SUBMISSION_MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-
-/** 作品视频大小上限 */
-export const ACTIVITY_SUBMISSION_MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+/** 作品图片张数上限（复用全局限额，活动域导出名保持不变） */
+export {
+  MAX_IMAGE_BATCH as ACTIVITY_SUBMISSION_MAX_IMAGES,
+  MAX_POST_IMAGE_BYTES as ACTIVITY_SUBMISSION_MAX_IMAGE_BYTES,
+  MAX_VIDEO_BYTES as ACTIVITY_SUBMISSION_MAX_VIDEO_BYTES,
+} from './limits';
 
 /** 作品图片扩展名白名单（与后端 UploadService 一致） */
 export const ACTIVITY_SUBMISSION_IMAGE_EXTS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'] as const;

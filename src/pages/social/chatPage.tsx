@@ -21,6 +21,7 @@ import type { ChatMessage } from '../../types/social';
 import { getUserAvatar } from '../../utils/avatarUtils';
 import { showInfoToast, showSuccessToast, showErrorToast } from '../../utils/toastManager';
 import { useUserStore } from '../../stores/userStore';
+import { MESSAGE_RECALL_WINDOW_MS as RECALL_WINDOW_MS } from '../../constants/limits';
 import './chatPage.scss';
 
 interface ImagePreviewState {
@@ -33,10 +34,7 @@ interface LightboxState {
   alt: string;
 }
 
-/** 撤回窗口：与后端一致，2 分钟 */
-const RECALL_WINDOW_MS = 2 * 60 * 1000;
-
-/** 仅自己发的、未撤回、非乐观发送中、且 2 分钟内的消息允许撤回 */
+/** 仅自己发的、未撤回、非乐观发送中、且在撤回窗口内的消息允许撤回 */
 function canRecallMessage(message: ChatMessage): boolean {
   if (message.isRecalled) return false;
   if (message.pending) return false;

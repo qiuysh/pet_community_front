@@ -15,6 +15,7 @@ import { AdminTable, AdminTableSkeleton } from '../../components/admin/adminTabl
 import { AdminTabs } from '../../components/admin/adminTabs';
 import { AdminPageHeader } from '../../components/admin/adminFilterToolbar';
 import { adminUi } from '../../styles/adminUi';
+import { ADMIN_PAGE_SIZE as PAGE_SIZE } from '../../constants/pagination';
 
 type LogType = 'behavior' | 'security' | 'operation';
 const LOG_TABS = ['behavior', 'security', 'operation'] as const;
@@ -28,7 +29,6 @@ const LOG_QUERY = {
     end: { kind: 'string', default: '' },
 } as const;
 
-const PAGE_SIZE = 20;
 
 const ACTION_TYPE_LABELS: Record<string, string> = {
     login: '登录',

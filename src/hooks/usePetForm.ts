@@ -6,6 +6,7 @@ import { showSuccessToast, showErrorToast } from '../utils/toastManager';
 import type { FormErrors } from './useFormErrors';
 import { PetCreateRequest, PetBreedInfo } from '../types/pet';
 import { reportError } from '../utils/errorReport';
+import { MAX_AVATAR_IMAGE_BYTES } from '../constants/limits';
 
 type PetFormField = 'name' | 'weight' | 'personality' | 'bio';
 
@@ -144,7 +145,7 @@ export function usePetForm() {
       showErrorToast('仅支持 JPG、PNG、WebP 格式');
       return;
     }
-    if (file.size > 2 * 1024 * 1024) {
+    if (file.size > MAX_AVATAR_IMAGE_BYTES) {
       showErrorToast('头像大小不能超过 2MB');
       return;
     }

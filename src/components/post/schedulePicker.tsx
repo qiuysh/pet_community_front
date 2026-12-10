@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { FilterChip } from '../ui/filterChip';
 import { FieldLabel, Select } from '../ui/input';
+import { MAX_SCHEDULE_DAYS } from '../../constants/limits';
 import './schedulePicker.scss';
 
 export interface SchedulePickerProps {
@@ -203,7 +204,7 @@ export function clampToValidRange(dateStr: string, hour: number, minute: number,
 export function SchedulePicker({
   value,
   onChange,
-  maxDays = 7,
+  maxDays = MAX_SCHEDULE_DAYS,
   minuteStep = 5,
 }: SchedulePickerProps) {
   const selected = parseScheduleValue(value);

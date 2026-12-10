@@ -28,6 +28,7 @@ import { AdminTabs } from '../../components/admin/adminTabs';
 import { AdminFilterBar, AdminFilterField, AdminPageHeader } from '../../components/admin/adminFilterToolbar';
 import { adminActionClass, adminUi } from '../../styles/adminUi';
 import { validators, validateForm } from '../../utils/validators';
+import { ADMIN_PAGE_SIZE as PAGE_SIZE } from '../../constants/pagination';
 
 /** 广告位表单统一校验：返回第一条错误文案，无错误返回 null */
 function validatePosition(name: string, size: string): string | null {
@@ -51,7 +52,6 @@ const AD_QUERY = {
     position: { kind: 'number', default: 0 },
 } as const;
 
-const PAGE_SIZE = 20;
 
 interface PositionsResult {
     list: AdPosition[];

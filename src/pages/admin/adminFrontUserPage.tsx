@@ -9,12 +9,14 @@ import { ICON_SIZE, iconStroke } from '../../styles/iconSize';
 import { adminUi } from '../../styles/adminUi';
 import { Modal } from '../../components/ui';
 import { AdminButton } from '../../components/admin/adminButton';
+import { userStatusLabel, userGenderLabel } from '../../constants/dictionaries';
 import { AdminCheckbox } from '../../components/admin/adminCheckbox';
 import { AdminChip, type AdminChipTone } from '../../components/admin/adminChip';
 import { AdminTable, AdminTableSkeleton } from '../../components/admin/adminTable';
 import { FrontUserDetailDialog } from '../../components/admin/frontUserDetailDialog';
 import { AdminFilterBar, AdminFilterField, AdminPageHeader } from '../../components/admin/adminFilterToolbar';
 import { useSyncedSearchParams } from '../../hooks/useSyncedSearchParams';
+import { ADMIN_PAGE_SIZE as PAGE_SIZE } from '../../constants/pagination';
 
 const FRONT_USER_QUERY = {
   page: { kind: 'number', default: 1 },
@@ -22,7 +24,6 @@ const FRONT_USER_QUERY = {
   status: { kind: 'string', default: 'all', values: ['all', '1', '2'] as const },
 } as const;
 
-const PAGE_SIZE = 20;
 
 export function AdminFrontUserPage() {
   const [query, setQuery] = useSyncedSearchParams(FRONT_USER_QUERY, {
@@ -144,30 +145,6 @@ export function AdminFrontUserPage() {
     }
   };
 
-  const getStatusText = (status: number) => {
-    switch (status) {
-      case 0:
-        return '待激活';
-      case 1:
-        return '正常';
-      case 2:
-        return '已封禁';
-      default:
-        return '未知';
-    }
-  };
-
-  const getGenderText = (gender: number) => {
-    switch (gender) {
-      case 1:
-        return '男';
-      case 2:
-        return '女';
-      default:
-        return '-';
-    }
-  };
-
   return (
     <div className={adminUi.page}>
       <AdminPageHeader
@@ -275,10 +252,10 @@ export function AdminFrontUserPage() {
                   </AdminTable.Cell>
                   <AdminTable.Cell className="whitespace-nowrap text-brown-secondary">{user.phone || '-'}</AdminTable.Cell>
                   <AdminTable.Cell className="whitespace-nowrap text-brown-secondary">{user.email || '-'}</AdminTable.Cell>
-                  <AdminTable.Cell className="whitespace-nowrap text-brown-secondary">{getGenderText(user.gender)}</AdminTable.Cell>
+                  <AdminTable.Cell className="whitespace-nowrap text-brown-secondary">{userGenderLabel(user.gender)}</AdminTable.Cell>
                   <AdminTable.Cell className="whitespace-nowrap text-brown-secondary">{user.location || '-'}</AdminTable.Cell>
                   <AdminTable.Cell className="whitespace-nowrap">
-                    <AdminChip tone={getStatusTone(user.status)}>{getStatusText(user.status)}</AdminChip>
+                    <AdminChip tone={getStatusTone(user.status)}>{userStatusLabel(user.status)}</AdminChip>
                   </AdminTable.Cell>
                   <AdminTable.Cell className="whitespace-nowrap">
                     <div className="flex items-center gap-2">

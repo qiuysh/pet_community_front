@@ -1,3 +1,6 @@
+import { REPORT_REASON_LABELS } from '../constants/dictionaries';
+import { Visibility } from './common';
+
 export interface TopicInfo {
   id: number;
   name: string;
@@ -207,14 +210,14 @@ export interface ShareRequest {
 }
 
 export const VisibilityOptions = [
-  { value: 0, label: '公开', desc: '所有人可见' },
-  { value: 1, label: '仅粉丝', desc: '仅粉丝可见' },
-  { value: 2, label: '私密', desc: '仅自己可见' },
+  { value: Visibility.PUBLIC, label: '公开', desc: '所有人可见' },
+  { value: Visibility.FOLLOWERS, label: '仅粉丝', desc: '仅粉丝可见' },
+  { value: Visibility.PRIVATE, label: '私密', desc: '仅自己可见' },
 ];
 
 export const ReportReasonOptions = [
-  { value: 'spam', label: '垃圾广告' },
-  { value: 'adult', label: '色情低俗' },
-  { value: 'attack', label: '人身攻击' },
-  { value: 'other', label: '其他原因' },
+  { value: 'spam', label: REPORT_REASON_LABELS.spam },
+  { value: 'adult', label: REPORT_REASON_LABELS.adult },
+  { value: 'attack', label: REPORT_REASON_LABELS.attack },
+  { value: 'other', label: REPORT_REASON_LABELS.other },
 ];

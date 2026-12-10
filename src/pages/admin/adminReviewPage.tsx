@@ -22,6 +22,7 @@ import { AdminTabs } from '../../components/admin/adminTabs';
 import { AdminChip, type AdminChipTone } from '../../components/admin/adminChip';
 import { AdminTable, AdminTableSkeleton } from '../../components/admin/adminTable';
 import { AdminFilterBar, AdminFilterField, AdminPageHeader } from '../../components/admin/adminFilterToolbar';
+import { ADMIN_PAGE_SIZE as PAGE_SIZE } from '../../constants/pagination';
 
 type TabType = 'pending' | 'history';
 type FilterType = 'all' | 'post' | 'comment' | 'topic';
@@ -38,7 +39,6 @@ const REVIEW_FILTER_QUERY = {
   categoryId: { kind: 'number', default: 0 },
 } as const;
 
-const PAGE_SIZE = 20;
 
 interface ListResult<T> {
   list: T[];

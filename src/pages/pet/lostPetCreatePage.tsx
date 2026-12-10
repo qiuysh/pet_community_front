@@ -12,8 +12,10 @@ import { Card } from '../../components/ui/card';
 import { DateTimePicker } from '../../components/ui/dateTimePicker';
 import { FieldError, FieldLabel, Input, Select, Textarea } from '../../components/ui/input';
 
-const MAX_IMAGES = 9;
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+import {
+  MAX_IMAGE_BATCH as MAX_IMAGES,
+  MAX_POST_IMAGE_BYTES as MAX_IMAGE_BYTES,
+} from '../../constants/limits';
 
 const isPlaceholder = (url: string) =>
   url.startsWith('placeholder-') || url.startsWith('blob:') || url.startsWith('file:');
