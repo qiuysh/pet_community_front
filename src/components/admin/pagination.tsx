@@ -27,7 +27,8 @@ export function Pagination({ currentPage, total, pageSize, onPageChange }: Pagin
   const totalPages = Math.ceil(total / pageSize);
 
   const pageNumbers = useMemo<number[]>(() => {
-    if (totalPages <= 1) return [];
+    if (totalPages <= 0) return [];
+    if (totalPages === 1) return [1];
     const len = Math.min(totalPages, 5);
     const result: number[] = [];
     for (let i = 0; i < len; i++) {
@@ -44,7 +45,7 @@ export function Pagination({ currentPage, total, pageSize, onPageChange }: Pagin
     return result;
   }, [currentPage, totalPages]);
 
-  if (totalPages <= 1) return null;
+  if (total <= 0) return null;
 
   const start = (currentPage - 1) * pageSize + 1;
   const end = Math.min(currentPage * pageSize, total);

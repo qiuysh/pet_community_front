@@ -165,9 +165,9 @@ function withUser(page: ReactNode, protectedRoute = false) {
   return protectedRoute ? <ProtectedRoute>{inner}</ProtectedRoute> : inner;
 }
 
-function withAdmin(page: ReactNode) {
+function withAdmin(page: ReactNode, menuKey?: string) {
   return (
-    <AdminProtectedRoute>
+    <AdminProtectedRoute menuKey={menuKey}>
       <AdminLayout>
         <PageSuspense fullWidth>{page}</PageSuspense>
       </AdminLayout>
@@ -255,24 +255,24 @@ const appRoutes: RouteObject[] = [
   { path: '/admin/login', element: bare(<AdminLoginPage />) },
   // 已登录访问 /admin 落到驾驶舱，避免命中通配 404
   { path: '/admin', element: <Navigate to="/admin/dashboard" replace /> },
-  { path: '/admin/users', element: withAdmin(<AdminUserListPage />) },
-  { path: '/admin/front-users', element: withAdmin(<AdminFrontUserPage />) },
-  { path: '/admin/users/create', element: withAdmin(<AdminUserFormPage />) },
-  { path: '/admin/users/edit/:id', element: withAdmin(<AdminUserFormPage />) },
-  { path: '/admin/dashboard', element: withAdmin(<AdminDashboardPage />) },
-  { path: '/admin/analytics', element: withAdmin(<AdminAnalyticsPage />) },
-  { path: '/admin/settings', element: withAdmin(<AdminSettingsPage />) },
-  { path: '/admin/sensitive-words', element: withAdmin(<AdminSensitiveWordsPage />) },
-  { path: '/admin/logs', element: withAdmin(<AdminLogsPage />) },
-  { path: '/admin/reviews', element: withAdmin(<AdminReviewPage />) },
-  { path: '/admin/reports', element: withAdmin(<AdminReportPage />) },
-  { path: '/admin/notifications', element: withAdmin(<AdminNotificationPage />) },
-  { path: '/admin/activities', element: withAdmin(<AdminActivityListPage />) },
-  { path: '/admin/activities/create', element: withAdmin(<ActivityCreatePage />) },
-  { path: '/admin/activities/:id/edit', element: withAdmin(<ActivityEditPage />) },
-  { path: '/admin/activities/:id/registrations', element: withAdmin(<ActivityRegistrationsPage />) },
-  { path: '/admin/activities/:id/vote', element: withAdmin(<ActivityVotePage />) },
-  { path: '/admin/ads', element: withAdmin(<AdminAdPage />) },
+  { path: '/admin/users', element: withAdmin(<AdminUserListPage />, 'users') },
+  { path: '/admin/front-users', element: withAdmin(<AdminFrontUserPage />, 'front-users') },
+  { path: '/admin/users/create', element: withAdmin(<AdminUserFormPage />, 'users') },
+  { path: '/admin/users/edit/:id', element: withAdmin(<AdminUserFormPage />, 'users') },
+  { path: '/admin/dashboard', element: withAdmin(<AdminDashboardPage />, 'dashboard') },
+  { path: '/admin/analytics', element: withAdmin(<AdminAnalyticsPage />, 'analytics') },
+  { path: '/admin/settings', element: withAdmin(<AdminSettingsPage />, 'settings') },
+  { path: '/admin/sensitive-words', element: withAdmin(<AdminSensitiveWordsPage />, 'sensitive-words') },
+  { path: '/admin/logs', element: withAdmin(<AdminLogsPage />, 'logs') },
+  { path: '/admin/reviews', element: withAdmin(<AdminReviewPage />, 'reviews') },
+  { path: '/admin/reports', element: withAdmin(<AdminReportPage />, 'reports') },
+  { path: '/admin/notifications', element: withAdmin(<AdminNotificationPage />, 'notifications') },
+  { path: '/admin/activities', element: withAdmin(<AdminActivityListPage />, 'activities') },
+  { path: '/admin/activities/create', element: withAdmin(<ActivityCreatePage />, 'activities') },
+  { path: '/admin/activities/:id/edit', element: withAdmin(<ActivityEditPage />, 'activities') },
+  { path: '/admin/activities/:id/registrations', element: withAdmin(<ActivityRegistrationsPage />, 'activities') },
+  { path: '/admin/activities/:id/vote', element: withAdmin(<ActivityVotePage />, 'activities') },
+  { path: '/admin/ads', element: withAdmin(<AdminAdPage />, 'ads') },
 
   // 未知后台路径（须在通配前台 * 之前）
   { path: '/admin/*', element: withAdmin(<AdminNotFoundPage />) },

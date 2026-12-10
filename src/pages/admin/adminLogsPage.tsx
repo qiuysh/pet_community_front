@@ -137,8 +137,6 @@ export function AdminLogsPage() {
         setQuery({ end: value });
     };
 
-    const totalPages = Math.ceil(total / PAGE_SIZE);
-
     const getActionTone = (action: string): AdminChipTone => {
         if (action.includes('create') || action.includes('add')) return 'success';
         if (action.includes('update') || action.includes('edit')) return 'secondary';
@@ -290,14 +288,12 @@ export function AdminLogsPage() {
                 )}
             </div>
 
-            {totalPages > 1 && (
-                <Pagination
-                    currentPage={currentPage}
-                    total={total}
-                    pageSize={PAGE_SIZE}
-                    onPageChange={handlePageChange}
-                />
-            )}
+            <Pagination
+                currentPage={currentPage}
+                total={total}
+                pageSize={PAGE_SIZE}
+                onPageChange={handlePageChange}
+            />
         </div>
     );
 }

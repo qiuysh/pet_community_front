@@ -302,16 +302,14 @@ export function AdminActivityListPage() {
           </AdminTable>
         )}
 
-        {total > PAGE_SIZE && (
-          <div className="mt-4 flex justify-end px-2">
-            <Pagination
-              currentPage={currentPage}
-              total={total}
-              pageSize={PAGE_SIZE}
-              onPageChange={(page) => setQuery({ page })}
-            />
-          </div>
-        )}
+        <div className="mt-4 flex justify-end px-2">
+          <Pagination
+            currentPage={currentPage}
+            total={total}
+            pageSize={PAGE_SIZE}
+            onPageChange={(page) => setQuery({ page })}
+          />
+        </div>
       </div>
       {confirmDialog}
     </div>
