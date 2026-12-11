@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { useRanking, RankingPeriod } from '../../hooks/useRanking';
+import { useRanking } from '../../hooks/useRanking';
+import { RankingPeriodOptions } from '../../types/discovery';
 import { getDefaultUserAvatar } from '../../utils/avatarUtils';
 import { Flame, Heart, MessageCircle, Share2 } from 'lucide-react';
 import { Avatar } from '../../components/ui/avatar';
@@ -20,12 +21,7 @@ const metaIconProps = {
 export const RankingPage = () => {
   const { loading, data, period, setPeriod } = useRanking();
 
-  const periods: { value: RankingPeriod; label: string }[] = [
-    { value: 'day', label: '今日' },
-    { value: 'week', label: '本周' },
-    { value: 'month', label: '本月' },
-  ];
-  const periodLabel = periods.find((p) => p.value === period)?.label ?? '今日';
+  const periodLabel = RankingPeriodOptions.find((p) => p.value === period)?.label ?? '今日';
 
   /** 单块榜单为空时给出说明，避免只剩标题、列表空白 */
   const renderSection = (title: string, isEmpty: boolean, list: ReactNode, emptyLabel: string) => (
@@ -50,11 +46,11 @@ export const RankingPage = () => {
         </h1>
         <p className="header-subtitle">{periodLabel}最火动态、人气宠友与话题热度都在这</p>
         <div className="period-tabs flex flex-wrap gap-2">
-          {periods.map((p) => (
+          {RankingPeriodOptions.map((p) => (
             <FilterChip
               key={p.value}
               active={period === p.value}
-              onClick={() => setPeriod(p.value as 'day' | 'week' | 'month')}
+              onClick={() => setPeriod(p.value)}
               className="period-tab"
             >
               {p.label}

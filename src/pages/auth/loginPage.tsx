@@ -11,7 +11,7 @@ import {
   getRememberedUserAccount,
   isUserRemembered,
 } from '../../utils/authStorage';
-import { UserLoginRequest } from '../../types/user';
+import { UserLoginRequest, LoginType, LoginTypeOptions, LoginTypes } from '../../types/user';
 import { PawPrint } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { Card } from '../../components/ui/card';
@@ -22,16 +22,14 @@ import { Spinner } from '../../components/ui/spinner';
 import { BrandSocialIcon } from '../../components/icons/brandSocialIcons';
 import { ICON_SIZE, iconStroke } from '../../styles/iconSize';
 
-const LOGIN_MODES = ['password', 'code'] as const;
-
 export function LoginPage() {
   const siteName = useSiteConfigStore((state) => state.siteName) || DEFAULT_SITE_NAME;
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from;
   const loginCopy = getLoginContextCopy(from);
-  const [loginType, setLoginType] = useAdminTabQuery<'password' | 'code'>(
+  const [loginType, setLoginType] = useAdminTabQuery<LoginType>(
     'password',
-    LOGIN_MODES,
+    LoginTypes,
     'mode',
   );
   const [account, setAccount] = useState(() => getRememberedUserAccount());
@@ -106,11 +104,8 @@ export function LoginPage() {
             listOnly
             centered
             selectedKey={loginType}
-            onSelectionChange={(key) => setLoginType(key as 'password' | 'code')}
-            items={[
-              { key: 'password', title: '密码登录' },
-              { key: 'code', title: '验证码登录' },
-            ]}
+            onSelectionChange={(key) => setLoginType(key as LoginType)}
+            items={LoginTypeOptions}
           />
         </div>
 

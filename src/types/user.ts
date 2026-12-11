@@ -22,11 +22,23 @@ export interface UserRegisterRequest {
   nickname?: string;
 }
 
+/** 登录方式 */
+export type LoginType = 'password' | 'code';
+
+/** 登录方式选项（tab 渲染与 URL 参数白名单共用） */
+export const LoginTypeOptions: Array<{ key: LoginType; title: string }> = [
+  { key: 'password', title: '密码登录' },
+  { key: 'code', title: '验证码登录' },
+];
+
+/** 登录方式合法值白名单 */
+export const LoginTypes = LoginTypeOptions.map((o) => o.key);
+
 export interface UserLoginRequest {
   account: string;
   password?: string;
   code?: string;
-  loginType: 'password' | 'code';
+  loginType: LoginType;
   /** 记住登录：后端 RefreshToken 7d；否则 ≤2h */
   remember?: boolean;
 }

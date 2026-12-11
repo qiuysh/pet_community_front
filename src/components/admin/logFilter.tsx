@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 import { AdminDateTime, AdminInput, AdminSelect } from './adminField';
 import { AdminFilterBar, AdminFilterField } from './adminFilterToolbar';
+import {
+  ADMIN_LOG_ACTION_TYPE_OPTIONS,
+  ADMIN_LOG_TARGET_TYPE_OPTIONS,
+} from '../../constants/dictionaries';
 
 interface LogFilterProps {
   logType: string;
@@ -16,39 +20,6 @@ interface LogFilterProps {
   onStartTimeChange: (value: string) => void;
   onEndTimeChange: (value: string) => void;
 }
-
-const ACTION_TYPES = [
-  { value: '', label: '全部操作类型' },
-  { value: 'login', label: '登录' },
-  { value: 'logout', label: '登出' },
-  { value: 'register', label: '注册' },
-  { value: 'post_create', label: '发布帖子' },
-  { value: 'post_update', label: '更新帖子' },
-  { value: 'post_delete', label: '删除帖子' },
-  { value: 'comment_create', label: '发布评论' },
-  { value: 'comment_delete', label: '删除评论' },
-  { value: 'like', label: '点赞' },
-  { value: 'favorite', label: '收藏' },
-  { value: 'follow', label: '关注' },
-  { value: 'unfollow', label: '取消关注' },
-  { value: 'pet_create', label: '创建宠物' },
-  { value: 'profile_update', label: '更新资料' },
-  { value: 'password_change', label: '修改密码' },
-];
-
-const TARGET_TYPES = [
-  { value: '', label: '全部目标类型' },
-  { value: 'user', label: '用户' },
-  { value: 'post', label: '帖子' },
-  { value: 'comment', label: '评论' },
-  { value: 'pet', label: '宠物' },
-  { value: 'like', label: '点赞' },
-  { value: 'favorite', label: '收藏' },
-  { value: 'follow', label: '关注' },
-  { value: 'activity', label: '活动' },
-  { value: 'adopt', label: '领养' },
-  { value: 'message', label: '消息' },
-];
 
 export function LogFilter({
   logType,
@@ -98,7 +69,7 @@ export function LogFilter({
             value={actionType}
             onChange={(e) => onActionTypeChange(e.target.value)}
           >
-            {ACTION_TYPES.map((option) => (
+            {ADMIN_LOG_ACTION_TYPE_OPTIONS.map((option) => (
               <option key={option.value || 'all-action'} value={option.value}>
                 {option.label}
               </option>
@@ -138,7 +109,7 @@ export function LogFilter({
             value={targetType}
             onChange={(e) => onTargetTypeChange(e.target.value)}
           >
-            {TARGET_TYPES.map((option) => (
+            {ADMIN_LOG_TARGET_TYPE_OPTIONS.map((option) => (
               <option key={option.value || 'all-target'} value={option.value}>
                 {option.label}
               </option>

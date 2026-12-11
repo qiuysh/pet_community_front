@@ -1,13 +1,18 @@
 import { useSearchParams } from 'react-router-dom';
 import { getHotRanking } from '../api/discovery';
 import { useAsyncEffect } from './useAsync';
-import { RankingResponse } from '../types/discovery';
+import {
+  RankingResponse,
+  RankingPeriod,
+  RankingPeriodValues,
+} from '../types/discovery';
 import { reportError } from '../utils/errorReport';
 
-export type RankingPeriod = 'day' | 'week' | 'month';
+/** 兼容既有引用路径：类型真相源已迁至 types/discovery */
+export type { RankingPeriod } from '../types/discovery';
 
 /** 合法的时间维度，非法值回退 day */
-const PERIODS: RankingPeriod[] = ['day', 'week', 'month'];
+const PERIODS: RankingPeriod[] = RankingPeriodValues;
 
 /**
  * 热门排行 hook

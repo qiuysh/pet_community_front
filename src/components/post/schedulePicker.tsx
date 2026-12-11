@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { FilterChip } from '../ui/filterChip';
 import { FieldLabel, Select } from '../ui/input';
 import { MAX_SCHEDULE_DAYS } from '../../constants/limits';
+import { WEEKDAY_LABELS } from '../../constants/dictionaries';
 import './schedulePicker.scss';
 
 export interface SchedulePickerProps {
@@ -13,8 +14,6 @@ export interface SchedulePickerProps {
   /** 分钟步进，默认 5 */
   minuteStep?: number;
 }
-
-const WEEKDAY_LABELS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 
 function pad(n: number): string {
   return String(n).padStart(2, '0');
@@ -69,7 +68,7 @@ function buildDateOptions(maxDays: number): Array<{ value: string; label: string
     const monthDay = `${d.getMonth() + 1}月${d.getDate()}日`;
     const weekday = WEEKDAY_LABELS[d.getDay()];
 
-    let prefix = weekday;
+    let prefix: string = weekday;
     if (i === 0) prefix = '今天';
     else if (i === 1) prefix = '明天';
     else if (i === 2) prefix = '后天';

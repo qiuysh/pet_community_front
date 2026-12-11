@@ -8,6 +8,7 @@ import { useUnsavedChanges } from '../../hooks/useUnsavedChanges';
 import { validators, validateForm } from '../../utils/validators';
 import {
   AdminRole,
+  AdminRoleOptions,
   CreateAdminRequest,
   UpdateAdminRequest,
   UpdateAdminPasswordRequest,
@@ -18,18 +19,11 @@ import { AdminButton, adminButtonClass } from '../../components/admin/adminButto
 import { AdminCheckbox } from '../../components/admin/adminCheckbox';
 import { adminUi } from '../../styles/adminUi';
 
-const ADMIN_ROLES: { value: AdminRole; label: string }[] = [
-  { value: 'super_admin', label: '超级管理员' },
-  { value: 'content_admin', label: '内容管理员' },
-  { value: 'data_admin', label: '数据管理员' },
-  { value: 'service', label: '客服管理员' },
-];
-
 const FORM_FIELDS = ['username', 'email', 'role', 'password', 'confirmPassword'] as const;
 
 function normalizeAdminRole(role: string): AdminRole {
   if (role === 'admin') return 'super_admin';
-  if (ADMIN_ROLES.some((r) => r.value === role)) return role as AdminRole;
+  if (AdminRoleOptions.some((r) => r.value === role)) return role as AdminRole;
   return 'content_admin';
 }
 
@@ -306,7 +300,7 @@ export function AdminUserFormPage() {
                 invalid={!!errors.role}
                 aria-describedby={errors.role ? 'admin-form-role-error' : undefined}
               >
-                {ADMIN_ROLES.map((r) => (
+                {AdminRoleOptions.map((r) => (
                   <option key={r.value} value={r.value}>
                     {r.label}
                   </option>

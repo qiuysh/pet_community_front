@@ -13,6 +13,8 @@ import {
   ActivityTypeCreateOptions,
   ActivityListStatusFilter,
   ActivityStatus,
+  ActivityStatusFilterOptions,
+  ActivityStatusFilterValues,
   getActivityDisplayStatus,
 } from '../../types/activity';
 import { showErrorToast, showSuccessToast } from '../../utils/toastManager';
@@ -35,11 +37,7 @@ interface ListResult {
 
 const STATUS_FILTERS: { value: '' | ActivityListStatusFilter; label: string }[] = [
   { value: '', label: '全部状态' },
-  { value: 'draft', label: '草稿' },
-  { value: 'published', label: '已发布' },
-  { value: 'active', label: '进行中' },
-  { value: 'upcoming', label: '即将开始' },
-  { value: 'ended', label: '已结束' },
+  ...ActivityStatusFilterOptions,
 ];
 
 function statusTone(activity: ActivityInfo): { label: string; tone: AdminChipTone } {
@@ -63,7 +61,7 @@ function typeLabel(type: string) {
 }
 
 const ACTIVITY_TYPE_VALUES = ['', ...ActivityTypeCreateOptions.map((o) => o.value)] as const;
-const ACTIVITY_STATUS_VALUES = ['', 'draft', 'published', 'active', 'upcoming', 'ended'] as const;
+const ACTIVITY_STATUS_VALUES = ['', ...ActivityStatusFilterValues] as const;
 
 const ACTIVITY_LIST_QUERY = {
   page: { kind: 'number', default: 1 },

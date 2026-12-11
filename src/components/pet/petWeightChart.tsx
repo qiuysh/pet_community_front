@@ -8,7 +8,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import type { PetGrowthRecordInfo } from '../../types/pet';
+import { PetWeightChartRanges, type PetGrowthRecordInfo } from '../../types/pet';
 import { chartTheme } from '../../styles/chartTheme';
 import {
   buildWeightChartPoints,
@@ -16,12 +16,6 @@ import {
   type WeightChartRange,
 } from '../../utils/petWeightChart';
 import { FilterChip } from '../ui/filterChip';
-
-const RANGES: { key: WeightChartRange; label: string }[] = [
-  { key: '3m', label: '近 3 个月' },
-  { key: '1y', label: '近 1 年' },
-  { key: 'all', label: '全部' },
-];
 
 export interface PetWeightChartProps {
   records: PetGrowthRecordInfo[];
@@ -52,7 +46,7 @@ export function PetWeightChart({ records, className = '' }: PetWeightChartProps)
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h4 className="page-section-title">体重曲线</h4>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="体重曲线时间范围">
-          {RANGES.map((item) => (
+          {PetWeightChartRanges.map((item) => (
             <FilterChip
               key={item.key}
               active={range === item.key}

@@ -135,6 +135,19 @@ export interface RankingResponse {
   topics: RankingTopic[];
 }
 
+/** 热门榜单时间维度 */
+export type RankingPeriod = 'day' | 'week' | 'month';
+
+/** 榜单时间维度选项（筛选标签文案与 URL 参数白名单共用） */
+export const RankingPeriodOptions: Array<{ value: RankingPeriod; label: string }> = [
+  { value: 'day', label: '今日' },
+  { value: 'week', label: '本周' },
+  { value: 'month', label: '本月' },
+];
+
+/** 榜单时间维度合法值白名单（URL 参数校验用，与选项数组同源） */
+export const RankingPeriodValues = RankingPeriodOptions.map((o) => o.value);
+
 export interface CategoryPostResponse {
   list: RecommendPostInfo[];
   total: number;

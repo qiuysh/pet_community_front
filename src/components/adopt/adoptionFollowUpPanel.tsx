@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { createFollowUp, uploadAdoptPhoto } from '../../api/adopt';
-import type { AdoptionFollowUpCreateRequest } from '../../types/adopt';
+import { FollowUpTypeOptions, type AdoptionFollowUpCreateRequest, type FollowUpType } from '../../types/adopt';
 import { useAsync } from '../../hooks/useAsync';
 import { showErrorToast, showSuccessToast } from '../../utils/toastManager';
 import { Button } from '../ui/button';
@@ -12,19 +12,13 @@ interface AdoptionFollowUpPanelProps {
   onSuccess: () => void;
 }
 
-const TYPE_OPTIONS = [
-  { value: 'visit', label: '上门回访' },
-  { value: 'photo', label: '照片回访' },
-  { value: 'online', label: '线上回访' },
-] as const;
-
 /** 领养回访提交表单（R6）：仅当事双方在详情页可见，图片走统一上传封装。 */
 export function AdoptionFollowUpPanel({
   adoptionId,
   applicationId,
   onSuccess,
 }: AdoptionFollowUpPanelProps) {
-  const [followUpType, setFollowUpType] = useState<'visit' | 'photo' | 'online'>('visit');
+  const [followUpType, setFollowUpType] = useState<FollowUpType>('visit');
   const [content, setContent] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
@@ -79,7 +73,7 @@ export function AdoptionFollowUpPanel({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
-        {TYPE_OPTIONS.map((option) => (
+        {FollowUpTypeOptions.map((option) => (
           <Button
             key={option.value}
             type="button"

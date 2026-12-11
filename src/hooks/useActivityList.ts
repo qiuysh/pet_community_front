@@ -8,18 +8,13 @@ import {
   ActivityListParams,
   ActivityType,
   ActivityListStatusFilter,
+  ActivityStatusFilterValues,
 } from '../types/activity';
 
 /** 合法的活动类型筛选值，非法值回退「全部」 */
 const ACTIVITY_TYPES = Object.values(ActivityType) as string[];
 /** 合法的状态筛选值；缺省不筛选（避免「进行中」空列表误以为无活动） */
-const STATUS_FILTERS: ActivityListStatusFilter[] = [
-  'active',
-  'upcoming',
-  'ended',
-  'draft',
-  'published',
-];
+const STATUS_FILTERS: ActivityListStatusFilter[] = ActivityStatusFilterValues;
 
 /** 解析 page 参数：非正整数回退 1 */
 function parsePage(raw: string | null): number {

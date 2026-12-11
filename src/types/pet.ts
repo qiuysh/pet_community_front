@@ -120,6 +120,28 @@ export interface PetAlbumInfo {
   createdAt: string;
 }
 
+/** 宠物成长记录类型（表单选项与列表标签共用） */
+export type PetGrowthRecordType = 'weight' | 'vaccine' | 'deworm' | 'illness' | 'daily';
+
+/** 成长记录类型选项 */
+export const PetGrowthRecordTypeOptions: Array<{
+  value: PetGrowthRecordType;
+  label: string;
+}> = [
+  { value: 'weight', label: '体重记录' },
+  { value: 'vaccine', label: '疫苗接种' },
+  { value: 'deworm', label: '驱虫记录' },
+  { value: 'illness', label: '生病记录' },
+  { value: 'daily', label: '日常趣事' },
+];
+
+/** 体重曲线时间区间选项（配套 utils/petWeightChart 的 WeightChartRange） */
+export const PetWeightChartRanges: Array<{ key: '3m' | '1y' | 'all'; label: string }> = [
+  { key: '3m', label: '近 3 个月' },
+  { key: '1y', label: '近 1 年' },
+  { key: 'all', label: '全部' },
+];
+
 export interface PetGrowthRecordInfo {
   id: number;
   petId: number;

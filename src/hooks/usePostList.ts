@@ -13,6 +13,13 @@ import { recommendToPostListResponse } from '../utils/homeFeed';
  */
 export type PostTab = 'all' | 'image' | 'video';
 
+/** 首页/帖子列表 tab 选项（渲染标签与合法值共用） */
+export const PostTabOptions: Array<{ key: PostTab; label: string }> = [
+  { key: 'all', label: '推荐' },
+  { key: 'image', label: '图文' },
+  { key: 'video', label: '视频' },
+];
+
 /** 规格默认每次 20 条 */
 export const HOME_FEED_PAGE_SIZE = 20;
 

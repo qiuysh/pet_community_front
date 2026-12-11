@@ -202,6 +202,16 @@ export const petGenderLabel = (gender: PetGender) =>
 
 // ========== 领养回访（R6） ==========
 
+/** 回访方式：上门 / 照片 / 线上 */
+export type FollowUpType = 'visit' | 'photo' | 'online';
+
+/** 回访方式选项（提交表单与展示共用） */
+export const FollowUpTypeOptions: Array<{ value: FollowUpType; label: string }> = [
+  { value: 'visit', label: '上门回访' },
+  { value: 'photo', label: '照片回访' },
+  { value: 'online', label: '线上回访' },
+];
+
 /** 回访记录信息 */
 export interface AdoptionFollowUpInfo {
   id: number;
@@ -210,7 +220,7 @@ export interface AdoptionFollowUpInfo {
   userId: number;
   userNickname: string;
   userAvatar: string;
-  followUpType: 'visit' | 'photo' | 'online';
+  followUpType: FollowUpType;
   content: string;
   photos: string[];
   status: number;
@@ -221,7 +231,7 @@ export interface AdoptionFollowUpInfo {
 export interface AdoptionFollowUpCreateRequest {
   adoptionId: number;
   applicationId: number;
-  followUpType: 'visit' | 'photo' | 'online';
+  followUpType: FollowUpType;
   content: string;
   photos?: string[];
   status?: 0 | 1;

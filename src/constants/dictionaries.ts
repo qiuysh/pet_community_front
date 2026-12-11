@@ -44,6 +44,44 @@ export const USER_GENDER_LABELS: Record<number, string> = {
   2: '女',
 };
 
+/** 星期标签，索引 0=周日 … 6=周六（与 Date.getDay() 一致） */
+export const WEEKDAY_LABELS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'] as const;
+
+/** 后台日志：操作类型下拉选项（首项为空表示「全部」） */
+export const ADMIN_LOG_ACTION_TYPE_OPTIONS: Array<{ value: string; label: string }> = [
+  { value: '', label: '全部操作类型' },
+  { value: 'login', label: '登录' },
+  { value: 'logout', label: '登出' },
+  { value: 'register', label: '注册' },
+  { value: 'post_create', label: '发布帖子' },
+  { value: 'post_update', label: '更新帖子' },
+  { value: 'post_delete', label: '删除帖子' },
+  { value: 'comment_create', label: '发布评论' },
+  { value: 'comment_delete', label: '删除评论' },
+  { value: 'like', label: '点赞' },
+  { value: 'favorite', label: '收藏' },
+  { value: 'follow', label: '关注' },
+  { value: 'unfollow', label: '取消关注' },
+  { value: 'pet_create', label: '创建宠物' },
+  { value: 'profile_update', label: '更新资料' },
+  { value: 'password_change', label: '修改密码' },
+];
+
+/** 后台日志：目标类型下拉选项（首项为空表示「全部」） */
+export const ADMIN_LOG_TARGET_TYPE_OPTIONS: Array<{ value: string; label: string }> = [
+  { value: '', label: '全部目标类型' },
+  { value: 'user', label: '用户' },
+  { value: 'post', label: '帖子' },
+  { value: 'comment', label: '评论' },
+  { value: 'pet', label: '宠物' },
+  { value: 'like', label: '点赞' },
+  { value: 'favorite', label: '收藏' },
+  { value: 'follow', label: '关注' },
+  { value: 'activity', label: '活动' },
+  { value: 'adopt', label: '领养' },
+  { value: 'message', label: '消息' },
+];
+
 /** 安全取标签：未知数值回退「未知」，未知字符串回退原值。 */
 export function reportStatusLabel(status: number): string {
   return REPORT_STATUS_LABELS[status] ?? '未知';

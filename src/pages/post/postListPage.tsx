@@ -2,7 +2,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useUserStore } from '../../stores/userStore';
 import { getDefaultUserAvatar } from '../../utils/avatarUtils';
 import { formatRelativeTime } from '../../utils/format';
-import { usePostList, type PostTab } from '../../hooks/usePostList';
+import { usePostList, PostTabOptions, type PostTab } from '../../hooks/usePostList';
 import { MentionText } from '../../components/post/mentionText';
 import { PostActions } from '../../components/post/postActions';
 import { AdBanner } from '../../components/ad/AdBanner';
@@ -22,12 +22,6 @@ import '../../components/post/postImage.scss';
 import './postListPage.scss';
 import { AdLocation } from '../../types/advertisement';
 
-const TABS: { key: PostTab; label: string }[] = [
-  { key: 'all', label: '推荐' },
-  { key: 'image', label: '图文' },
-  { key: 'video', label: '视频' },
-];
-
 const PlayIcon = () => (
   <Play size={ICON_SIZE.action} fill="currentColor" stroke="none" aria-hidden="true" />
 );
@@ -46,7 +40,7 @@ export const PostListPage = () => {
           className="tabs-ui"
           selectedKey={tab}
           onSelectionChange={(key) => updateQuery({ tab: key as PostTab, page: 1 })}
-          items={TABS.map((t) => ({ key: t.key, title: t.label }))}
+          items={PostTabOptions.map((t) => ({ key: t.key, title: t.label }))}
         />
         {isLoggedIn ? (
           <Link to="/posts/create" className={buttonClass({ size: 'sm', className: 'publish-btn' })}>

@@ -21,6 +21,21 @@ export enum ActivityStatus {
 /** 前台/管理列表 status 查询（仓库字符串筛选） */
 export type ActivityListStatusFilter = 'active' | 'upcoming' | 'ended' | 'draft' | 'published';
 
+/** 活动展示态筛选选项（前台 hook 白名单与后台下拉共用；顺序以筛选展示为准） */
+export const ActivityStatusFilterOptions: Array<{
+  value: ActivityListStatusFilter;
+  label: string;
+}> = [
+  { value: 'draft', label: '草稿' },
+  { value: 'published', label: '已发布' },
+  { value: 'active', label: '进行中' },
+  { value: 'upcoming', label: '即将开始' },
+  { value: 'ended', label: '已结束' },
+];
+
+/** 活动展示态合法值白名单（URL 参数校验用，与选项数组同源） */
+export const ActivityStatusFilterValues = ActivityStatusFilterOptions.map((o) => o.value);
+
 export enum RegistrationStatus {
   PENDING = 0,
   APPROVED = 1,

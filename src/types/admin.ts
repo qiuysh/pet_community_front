@@ -57,6 +57,14 @@ export interface AdminListResponse {
 
 export type AdminRole = 'super_admin' | 'content_admin' | 'data_admin' | 'service';
 
+/** 后台管理员角色选项（新建/编辑表单共用，与 allAdminRoles 后端白名单对齐） */
+export const AdminRoleOptions: Array<{ value: AdminRole; label: string }> = [
+  { value: 'super_admin', label: '超级管理员' },
+  { value: 'content_admin', label: '内容管理员' },
+  { value: 'data_admin', label: '数据管理员' },
+  { value: 'service', label: '客服管理员' },
+];
+
 export interface CreateAdminRequest {
     username: string;
     password: string;
@@ -278,6 +286,17 @@ export interface BatchReviewRequest {
 
 /** 举报处理动作：通过(下架)/忽略/警告 */
 export type ReportHandleAction = 'approve' | 'reject' | 'warn';
+
+/** 举报批量处理动作选项（动作赋值与成功提示文案共用） */
+export const ReportHandleActionOptions: Array<{
+  value: ReportHandleAction;
+  label: string;
+  desc: string;
+}> = [
+  { value: 'approve', label: '全部通过', desc: '下架相关内容' },
+  { value: 'warn', label: '全部警告', desc: '通知内容作者' },
+  { value: 'reject', label: '全部忽略', desc: '驳回举报' },
+];
 
 export interface AdminReportInfo {
 	id: number;

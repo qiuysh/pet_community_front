@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { ReportHandleAction } from '../../types/admin';
+import { ReportHandleActionOptions, type ReportHandleAction } from '../../types/admin';
 import { batchHandleAdminReports } from '../../api/admin';
 import { showErrorToast, showSuccessToast } from '../../utils/toastManager';
 import { useAsync } from '../../hooks/useAsync';
@@ -13,12 +13,6 @@ interface BatchReportHandleProps {
   onSuccess: () => void;
   onCancel: () => void;
 }
-
-const ACTIONS: { value: ReportHandleAction; label: string; desc: string }[] = [
-  { value: 'approve', label: '全部通过', desc: '下架相关内容' },
-  { value: 'warn', label: '全部警告', desc: '通知内容作者' },
-  { value: 'reject', label: '全部忽略', desc: '驳回举报' },
-];
 
 export function BatchReportHandle({ selectedIds, onSuccess, onCancel }: BatchReportHandleProps) {
   const [action, setAction] = useState<ReportHandleAction>('approve');
@@ -34,7 +28,7 @@ export function BatchReportHandle({ selectedIds, onSuccess, onCancel }: BatchRep
           result: result.trim() || undefined,
         }),
       () => {
-        const label = ACTIONS.find((a) => a.value === action)?.label ?? '处理';
+        const label = ReportHandleActionOptions.find((a) => a.value === action)?.label ?? '处理';
         showSuccessToast(`已${label.replace('全部', '')} ${selectedIds.length} 条举报`);
         onSuccess();
       },
@@ -72,12 +66,12 @@ export function BatchReportHandle({ selectedIds, onSuccess, onCancel }: BatchRep
         <AdminLabel className="mb-2">处理操作</AdminLabel>
         <AdminFilterRadio
           aria-label="批量处理操作"
-          items={ACTIONS.map((item) => ({ key: item.value, label: item.label }))}
+          items={ReportHandleActionOptions.map((item) => ({ key: item.value, label: item.label }))}
           value={action}
           onChange={(key) => setAction(key as ReportHandleAction)}
         />
         <p className="text-xs text-brown-muted mt-2">
-          {ACTIONS.find((a) => a.value === action)?.desc}
+          {ReportHandleActionOptions.find((a) => a.value === action)?.desc}
         </p>
       </div>
 

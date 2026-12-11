@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import { TrendingUp, Plus, Pencil, Trash2 } from 'lucide-react';
 import { ICON_SIZE } from '../../styles/iconSize';
-import type { PetGrowthRecordInfo, PetGrowthRecordCreateRequest } from '../../types/pet';
+import {
+  PetGrowthRecordTypeOptions,
+  type PetGrowthRecordInfo,
+  type PetGrowthRecordCreateRequest,
+} from '../../types/pet';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { DateTimePicker } from '../ui/dateTimePicker';
@@ -10,14 +14,6 @@ import { FilterChip } from '../ui/filterChip';
 import { FieldLabel, Input, Textarea } from '../ui/input';
 import { Modal } from '../ui/modal';
 import { PetWeightChart } from './petWeightChart';
-
-const RECORD_TYPES = [
-  { value: 'weight', label: '体重记录' },
-  { value: 'vaccine', label: '疫苗接种' },
-  { value: 'deworm', label: '驱虫记录' },
-  { value: 'illness', label: '生病记录' },
-  { value: 'daily', label: '日常趣事' },
-] as const;
 
 interface PetGrowthSectionProps {
   records: PetGrowthRecordInfo[];
@@ -62,7 +58,7 @@ export function PetGrowthSection({
   };
 
   const openEdit = (record: PetGrowthRecordInfo) => {
-    const matched = RECORD_TYPES.find((t) => record.title.startsWith(t.label));
+    const matched = PetGrowthRecordTypeOptions.find((t) => record.title.startsWith(t.label));
     setEditingId(record.id);
     setForm({
       typeKey: matched?.value ?? 'daily',
@@ -77,7 +73,7 @@ export function PetGrowthSection({
   };
 
   const handleTypeChange = (typeKey: string) => {
-    const found = RECORD_TYPES.find((t) => t.value === typeKey);
+    const found = PetGrowthRecordTypeOptions.find((t) => t.value === typeKey);
     setForm((prev) => ({
       ...prev,
       typeKey,
@@ -221,7 +217,7 @@ export function PetGrowthSection({
           <div>
             <FieldLabel>记录类型</FieldLabel>
             <div className="flex flex-wrap gap-2" role="group" aria-label="记录类型">
-              {RECORD_TYPES.map((t) => (
+              {PetGrowthRecordTypeOptions.map((t) => (
                 <FilterChip
                   key={t.value}
                   active={form.typeKey === t.value}
